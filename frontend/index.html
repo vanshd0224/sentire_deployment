@@ -404,14 +404,14 @@
     <!-- Header (Pastel Silk Nude) -->
     <div style="padding: 16px 20px; background: linear-gradient(135deg, #f2f2f0 0%, #e4e4e0 100%); border-bottom: 1.5px solid #6b1422; display: flex; justify-content: space-between; align-items: center;">
       <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 40px; height: 40px; border-radius: 50%; background: #f2f2f0; border: 1.5px solid #6b1422; display: flex; align-items: center; justify-content: center; color: #4f0e19; font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 18px; box-shadow: 0 2px 8px rgba(79,14,25, 0.12);">
+        <div id="suite-avatar" style="width: 40px; height: 40px; border-radius: 50%; background: #f2f2f0; border: 1.5px solid #6b1422; display: flex; align-items: center; justify-content: center; color: #4f0e19; font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 18px; box-shadow: 0 2px 8px rgba(79,14,25, 0.12);">
           S
         </div>
         <div>
           <h3 style="margin: 0; color: #1a1a1a; font-family: 'Playfair Display', Georgia, serif; font-size: 15px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;">SENTIRE BY PC</h3>
           <p style="margin: 3px 0 0; color: #4f0e19; font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; display: flex; align-items: center; gap: 5px; font-weight: 500;">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #6b1422; display: inline-block;"></span>
-            Haute Parfumerie Concierge
+            <span id="suite-subtitle">Haute Parfumerie Concierge</span>
           </p>
         </div>
       </div>
@@ -448,6 +448,198 @@
   </div>
 </div>
 
+<style>
+  /* Draggable assistant bubble (all year) */
+  #sentire-suite-trigger { touch-action: none; cursor: grab; }
+  #sentire-suite-container.dragging #sentire-suite-trigger { cursor: grabbing; transform: scale(1.08); }
+  #sentire-suite-container.dragging .santa-face { animation: none; }
+
+  /* Christmas: Santa in the bubble */
+  #sentire-suite-container.xmas #sentire-suite-trigger {
+    background: radial-gradient(circle at 50% 35%, #233a6b 0%, #10204a 60%, #0a1533 100%);
+    border: 1.5px solid #d9b45a;
+    box-shadow: 0 10px 30px rgba(10,21,51,.35), 0 0 22px rgba(217,180,90,.35);
+    overflow: visible;
+  }
+  #sentire-suite-container.xmas #sentire-suite-trigger::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(1.2px 1.2px at 22% 28%, #fff 99%, transparent),
+                radial-gradient(1px 1px at 78% 22%, #fff 99%, transparent),
+                radial-gradient(1.4px 1.4px at 84% 62%, #fff 99%, transparent),
+                radial-gradient(1px 1px at 16% 70%, #fff 99%, transparent);
+    opacity: .8;
+  }
+  #sentire-suite-container.xmas .online-dot { background: #f4c542 !important; box-shadow: 0 0 8px #f4c542 !important; border-color: #10204a !important; }
+  .santa-face { width: 92%; height: 92%; margin-top: -6%; animation: santaBob 3.2s ease-in-out infinite; }
+  @keyframes santaBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+
+  .xmas-hint {
+    position: absolute; bottom: calc(100% + 12px); right: 0; width: max-content; max-width: 190px;
+    background: #fff; color: #1a1a1a; border: 1.5px solid #d9b45a; border-radius: 16px 16px 4px 16px;
+    padding: 9px 13px; font-size: 12.5px; line-height: 1.35; box-shadow: 0 10px 28px rgba(0,0,0,.16);
+    cursor: pointer; opacity: 0; transform: translateY(6px) scale(.96); transform-origin: bottom right;
+    transition: opacity .3s ease, transform .3s cubic-bezier(.2,1.3,.4,1); pointer-events: none;
+  }
+  .xmas-hint b { color: #b3122b; }
+  .xmas-hint.show { opacity: 1; transform: none; pointer-events: auto; }
+  #sentire-suite-container.on-left .xmas-hint { right: auto; left: 0; border-radius: 16px 16px 16px 4px; transform-origin: bottom left; }
+  #sentire-suite-container.hint-below .xmas-hint { bottom: auto; top: calc(100% + 12px); }
+
+  @media (prefers-reduced-motion: reduce) { .santa-face { animation: none; } }
+</style>
+<script>
+(function() {
+  var suite = document.getElementById('sentire-suite-container');
+  var trigger = document.getElementById('sentire-suite-trigger');
+  var modal = document.getElementById('sentire-suite-modal');
+  if (!suite || !trigger) return;
+
+  // ── Christmas, 1 Dec – 6 Jan on the visitor's clock (or ?xmas to check) ──
+  var now = new Date(), month = now.getMonth();
+  var xmas = /[?&]xmas\b/.test(location.search) || month === 11 || (month === 0 && now.getDate() <= 6);
+  var hint = null;
+  var SANTA = '<svg class="santa-face" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M13 30 C15 15 27 6 41 8 C50 9 55 16 56 25 C52 20 47 19 43 21 C38 24 44 28 48 30 Z" fill="#d0142c"/>' +
+    '<path d="M43 21 C47 19 52 20 56 25 L54.5 26 C51 22 47 21.5 44 23 Z" fill="#8e0a1f" opacity=".55"/>' +
+    '<circle cx="32" cy="39" r="13" fill="#f7cfae"/>' +
+    '<path d="M17 38 C17 52 24 60 32 60 C40 60 47 52 47 38 C44 44 39 47 32 47 C25 47 20 44 17 38 Z" fill="#fff"/>' +
+    '<rect x="11" y="25" width="40" height="9.5" rx="4.75" fill="#fff"/>' +
+    '<circle cx="56" cy="25.5" r="5" fill="#fff"/>' +
+    '<circle cx="27" cy="38.5" r="1.9" fill="#2b1b17"/><circle cx="37" cy="38.5" r="1.9" fill="#2b1b17"/>' +
+    '<circle cx="27.6" cy="37.9" r=".6" fill="#fff"/><circle cx="37.6" cy="37.9" r=".6" fill="#fff"/>' +
+    '<circle cx="22.8" cy="42.5" r="2.6" fill="#f08b8b" opacity=".6"/><circle cx="41.2" cy="42.5" r="2.6" fill="#f08b8b" opacity=".6"/>' +
+    '<path d="M32 46 C29 43 24 43 22 46.2 C25 48.8 29 48.8 32 47.2 C35 48.8 39 48.8 42 46.2 C40 43 35 43 32 46 Z" fill="#fff" stroke="#dcdcdc" stroke-width=".6"/>' +
+    '<circle cx="32" cy="43.2" r="2.5" fill="#e9877a"/>' +
+    '<path d="M29.4 50.6 Q32 52.6 34.6 50.6" stroke="#c4554c" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+
+  if (xmas) {
+    suite.classList.add('xmas');
+    var face = trigger.querySelector('svg');
+    if (face) face.outerHTML = SANTA;
+    trigger.title = "Ask Santa for a gift idea";
+    var avatar = document.getElementById('suite-avatar');
+    if (avatar) { avatar.innerHTML = SANTA; avatar.style.background = '#10204a'; avatar.style.borderColor = '#d9b45a'; avatar.style.overflow = 'hidden'; }
+    var sub = document.getElementById('suite-subtitle');
+    if (sub) sub.textContent = "Santa's Scent Concierge";
+    var msgs = document.getElementById('suite-chat-messages');
+    if (msgs) {
+      var chip = function(label, ask) {
+        return '<button class="suite-quick-chip" style="background: #161616 !important; color: #e7bcc3 !important; border: 1.5px solid #6b1422 !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;" onclick="window.sendChatMessageFromChip(\'' + ask + '\')">' + label + '</button>';
+      };
+      msgs.innerHTML =
+        '<div style="background: #FFFFFF; border: 1.5px solid #e0e0dc; border-radius: 18px 18px 18px 4px; padding: 16px; color: #2a2a2a; line-height: 1.6; box-shadow: 0 4px 15px rgba(107,20,34, 0.12);">' +
+          '<p style="margin: 0 0 6px; font-family: \'Playfair Display\', Georgia, serif; font-size: 15.5px; color: #b3122b; font-weight: 600;">Ho ho ho! Merry Christmas 🎄</p>' +
+          'Tell me who you are gifting (him, her, a Secret Santa) and your budget, and I will pick the perfect SENTIRE extrait for them.' +
+        '</div>' +
+        '<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px;">' +
+          chip('🎁 Gift for him', 'Suggest a Christmas gift perfume for him') +
+          chip('🎁 Gift for her', 'Suggest a Christmas gift perfume for her') +
+          chip('Secret Santa under ₹999', 'Suggest a Secret Santa perfume gift under 999 rupees') +
+          chip('Christmas offers', 'Show active discount codes and offers') +
+        '</div>';
+    }
+
+    // "Ho ho ho" once per visit, a few seconds in
+    hint = document.createElement('div');
+    hint.className = 'xmas-hint';
+    hint.innerHTML = '<b>Ho ho ho!</b> 🎅 Need a gift idea?';
+    suite.appendChild(hint);
+    hint.addEventListener('click', function(e) {
+      e.stopPropagation();
+      hideHint();
+      if (modal) modal.classList.add('active');
+    });
+    var seen = false;
+    try { seen = sessionStorage.getItem('sentire_santa_hint') === '1'; } catch (e) {}
+    var tryHint = function() {
+      if (modal && modal.classList.contains('active')) return;
+      // on phones the bubble hides at the top of the home page and while
+      // scrolling: wait until Santa is actually on screen
+      if (suite.classList.contains('at-top') || suite.classList.contains('is-scrolling')) {
+        setTimeout(tryHint, 1500);
+        return;
+      }
+      suite.classList.toggle('hint-below', suite.getBoundingClientRect().top < 140);
+      hint.classList.add('show');
+      try { sessionStorage.setItem('sentire_santa_hint', '1'); } catch (e) {}
+      setTimeout(hideHint, 8000);
+    };
+    if (!seen) setTimeout(tryHint, 5000);
+  }
+  function hideHint() { if (hint) hint.classList.remove('show'); }
+  trigger.addEventListener('click', hideHint);
+
+  // ── Drag it anywhere; it snaps to the nearer side and stays there ──
+  var KEY = 'sentire_bubble_pos', GAP = 14;
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  function size() { return trigger.offsetWidth || 58; }
+  function place(pos, animate) {
+    var mobile = innerWidth <= 768, s = size();
+    var top = mobile ? 84 : 24, bottom = innerHeight - s - (mobile ? 78 : 24);
+    var y = Math.min(Math.max(pos.y * innerHeight, top), bottom);
+    var x = pos.side === 'left' ? GAP : innerWidth - s - GAP;
+    suite.style.transition = animate
+      ? 'left .4s cubic-bezier(.2,1.3,.4,1), top .4s cubic-bezier(.2,1.3,.4,1), opacity .25s ease, transform .25s ease'
+      : '';
+    suite.style.left = x + 'px'; suite.style.top = y + 'px';
+    suite.style.right = 'auto'; suite.style.bottom = 'auto';
+    suite.classList.toggle('on-left', pos.side === 'left');
+    if (modal) {
+      modal.style.left = pos.side === 'left' ? '16px' : '';
+      modal.style.right = pos.side === 'left' ? 'auto' : '';
+    }
+  }
+  if (saved && (saved.side === 'left' || saved.side === 'right') && typeof saved.y === 'number') place(saved, false);
+  else saved = null;
+  addEventListener('resize', function() { if (saved) place(saved, false); });
+
+  var drag = null, moved = false, suppressClick = false;
+  trigger.addEventListener('pointerdown', function(e) {
+    if (e.button > 0) return;
+    var r = suite.getBoundingClientRect();
+    drag = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, id: e.pointerId };
+    moved = false;
+  });
+  addEventListener('pointermove', function(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!moved && Math.sqrt(dx * dx + dy * dy) < 6) return;
+    if (!moved) {
+      moved = true;
+      suite.classList.add('dragging');
+      hideHint();
+      try { trigger.setPointerCapture(e.pointerId); } catch (err) {}
+      suite.style.transition = 'opacity .25s ease, transform .25s ease';
+      suite.style.right = 'auto'; suite.style.bottom = 'auto';
+    }
+    var s = size();
+    suite.style.left = Math.min(Math.max(drag.l + dx, 4), innerWidth - s - 4) + 'px';
+    suite.style.top = Math.min(Math.max(drag.t + dy, 4), innerHeight - s - 4) + 'px';
+    e.preventDefault();
+  }, { passive: false });
+  function end() {
+    if (!drag) return;
+    var wasDrag = moved;
+    drag = null;
+    if (!wasDrag) return;
+    suite.classList.remove('dragging');
+    suppressClick = true;
+    setTimeout(function() { suppressClick = false; }, 80);
+    var r = suite.getBoundingClientRect();
+    saved = { side: r.left + r.width / 2 < innerWidth / 2 ? 'left' : 'right', y: r.top / innerHeight };
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) {}
+    place(saved, true);
+  }
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  // a drag is not a tap: don't open the chat when it lets go
+  trigger.addEventListener('click', function(e) {
+    if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; }
+  }, true);
+})();
+</script>
 <script>
 (function() {
   // tuck the assistant away while the page is scrolling (phones)
@@ -488,21 +680,11 @@
   const chatInput = document.getElementById('suite-chat-input');
   const chatSend = document.getElementById('suite-chat-send');
   const refreshBtn = document.getElementById('sentire-suite-refresh');
+  const welcomeHTML = chatMessages ? chatMessages.innerHTML : '';
 
   if (refreshBtn && chatMessages) {
     refreshBtn.addEventListener('click', () => {
-      chatMessages.innerHTML = `
-        <div style="background: #FFFFFF; border: 1.5px solid #e0e0dc; border-radius: 18px 18px 18px 4px; padding: 16px; color: #2a2a2a; line-height: 1.6; font-weight: 400; box-shadow: 0 4px 15px rgba(107,20,34, 0.12);">
-          <p style="margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 15.5px; color: #4f0e19; font-weight: 600; letter-spacing: 0.02em;">Welcome to House of Sentire</p>
-          Greetings. I am your private fragrance master. How may I assist your scent discovery, bespoke bottle engraving, or occasion curation today?
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px;">
-          <button class="suite-quick-chip" style="background: #161616 !important; color: #e7bcc3 !important; border: 1.5px solid #6b1422 !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;" onclick="window.sendChatMessageFromChip('Recommend a perfume for romantic date night')">Evening &amp; Romance</button>
-          <button class="suite-quick-chip" style="background: #161616 !important; color: #e7bcc3 !important; border: 1.5px solid #6b1422 !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;" onclick="window.sendChatMessageFromChip('Best perfume for office and daily wear')">Office &amp; Daily Wear</button>
-          <button class="suite-quick-chip" style="background: #161616 !important; color: #e7bcc3 !important; border: 1.5px solid #6b1422 !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;" onclick="window.sendChatMessageFromChip('How does complimentary photo engraving work?')">Photo Engraving</button>
-          <button class="suite-quick-chip" style="background: #161616 !important; color: #e7bcc3 !important; border: 1.5px solid #6b1422 !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;" onclick="window.sendChatMessageFromChip('Show active discount codes and BYOB offers')">Coupons &amp; Offers</button>
-        </div>
-      `;
+      chatMessages.innerHTML = welcomeHTML;
     });
   }
 

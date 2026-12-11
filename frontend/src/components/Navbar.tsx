@@ -1,6 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import SentireLogo from "./SentireLogo";
 import AnnouncementBar from "./AnnouncementBar";
+import ChristmasNavDecor, { SantaHat } from "./ChristmasNavDecor";
+import { isChristmasSeason } from "../config/season";
+
+const XMAS = isChristmasSeason();
 
 import type { PageName } from "../types/appTypes";
 
@@ -574,7 +578,8 @@ export default function Navbar({
               </svg>
             </button>
             {/* Desktop Brand Logo (Shown on left on Desktop) */}
-            <div className="sentire-desktop-logo shrink-0">
+            <div className="sentire-desktop-logo shrink-0 relative">
+              {XMAS && <SantaHat size={26} style={{ left: -9, top: -11, transform: "rotate(-16deg)" }} />}
               <SentireLogo
                 variant="navbar"
                 theme="light"
@@ -586,6 +591,7 @@ export default function Navbar({
           </div>
           {/* Mobile Centered Brand Logo */}
           <div className="sentire-mobile-logo absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto z-20 items-center justify-center max-w-[130px] xs:max-w-[160px] sm:max-w-[190px]">
+            {XMAS && <SantaHat size={20} style={{ left: -8, top: -9, transform: "rotate(-16deg)" }} />}
             <SentireLogo
               variant="navbar"
               theme="gold"
@@ -1183,6 +1189,12 @@ export default function Navbar({
               </div>
             );
           })()}
+        {XMAS && (
+          <ChristmasNavDecor
+            hidden={megaOpen || searchOpen || mobileNavOpen}
+            onShop={() => onNavigate?.("perfumes")}
+          />
+        )}
       </header>{" "}
       {/* ── Mobile Slide-out Drawer ── */}
       {mobileNavOpen && (
