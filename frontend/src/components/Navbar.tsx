@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import SentireLogo from "./SentireLogo";
+import MobileMenu from "./MobileMenu";
 import AnnouncementBar from "./AnnouncementBar";
 import ChristmasNavDecor, { SantaHat } from "./ChristmasNavDecor";
 import { isChristmasSeason } from "../config/season";
@@ -1219,122 +1220,28 @@ export default function Navbar({
           />
         )}
       </header>{" "}
-      {/* ── Mobile Slide-out Drawer ── */}
+      {/* ── Mobile menu ── */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-[99999] flex md:hidden">
-          {" "}
-          <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-md animate-fadeIn"
-            onClick={() => setMobileNavOpen(false)}
-          />{" "}
-          <div className="relative w-4/5 max-w-sm bg-[#f2f2f0] h-full shadow-2xl p-6 flex flex-col justify-between animate-drawerSlideInLeft border-r border-[color:var(--accent)]/30 overflow-y-auto">
-            {" "}
-            <div>
-              {" "}
-              <div className="flex items-center justify-between pb-4 border-b border-black/10">
-                {" "}
-                <SentireLogo
-                  variant="navbar"
-                  theme="light"
-                  onClick={() => {
-                    setMobileNavOpen(false);
-                    onNavigate?.("home");
-                  }}
-                  className="cursor-pointer"
-                />{" "}
-                <button
-                  onClick={() => setMobileNavOpen(false)}
-                  className="h-9 w-9 rounded-full bg-black/5 flex items-center justify-center text-ink cursor-pointer"
-                >
-                  {" "}
-                  ✕
-                </button>{" "}
-              </div>{" "}
-              <div className="mt-6 space-y-1">
-                {" "}
-                {navLinks.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href || "/"}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setMobileNavOpen(false);
-                      if (
-                        link.label === "All Perfumes" ||
-                        link.label === "Perfumes"
-                      )
-                        onNavigate?.("perfumes");
-                      else if (link.label === "Discovery Set")
-                        onNavigate?.("discovery-set");
-                      else if (link.label === "Best Sellers")
-                        onNavigate?.("bestsellers");
-                      else if (link.label === "New Arrivals")
-                        onNavigate?.("new-arrivals");
-                      else if (link.label === "Discovery Set")
-                        onNavigate?.("discovery-set" as any);
-                      else if (link.label === "Product Personalisation")
-                        onNavigate?.("personalisation");
-                      else if (link.label === "Build Your Own Bundle")
-                        onNavigate?.("byob");
-                      else if (link.label === "Track Your Order")
-                        onNavigate?.("track-order");
-                      else onNavigate?.("home");
-                    }}
-                    className={`w-full text-left py-3 px-3 rounded-lg text-sm font-semibold uppercase tracking-wider transition-all flex items-center justify-between ${
-                      (currentPage === "discovery-set" &&
-                        link.label === "Discovery Set") ||
-                      (currentPage === "perfumes" &&
-                        link.label === "All Perfumes")
-                        ? "bg-[#6b1422]/15 text-[#8d6a2f]"
-                        : "text-white hover:bg-black/5 hover:text-[color:var(--accent)]"
-                    }`}
-                  >
-                    {" "}
-                    <span className="flex items-center gap-2">
-                      {" "}
-                      <span>{link.label}</span>{" "}
-                      {"badge" in link && Boolean(link.badge) && (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] max-sm:text-[12px] font-bold tracking-wider bg-[#6b1422]/25 text-[#7f5d23] border border-[color:var(--accent)]/40 uppercase">
-                          {" "}
-                          {link.badge}
-                        </span>
-                      )}
-                    </span>{" "}
-                    <span className="text-[color:var(--accent)]">→</span>{" "}
-                  </a>
-                ))}
-              </div>{" "}
-            </div>{" "}
-            <div className="pt-6 border-t border-black/10 space-y-2">
-              {" "}
-              <button
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  onOpenAccount?.();
-                }}
-                className="on-dark w-full py-3.5 bg-[#111111] hover:bg-[#6b1422] text-[color:var(--accent)] text-xs font-bold uppercase tracking-[0.06em] rounded-[4px] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer border border-[color:var(--accent)]/30"
-              >
-                {" "}
-                {isLoggedIn ? (
-                  <>
-                    {" "}
-                    <span>
-                      {" "}
-                      MY ACCOUNT {userName ? `(${userName.toUpperCase()})` : ""}
-                    </span>{" "}
-                    <span className="text-xs text-[color:var(--accent)]">&rarr;</span>{" "}
-                  </>
-                ) : (
-                  <span>SIGN IN / MY ACCOUNT</span>
-                )}
-              </button>{" "}
-              <p className="text-center text-[10px] max-sm:text-[12px] text-ink/40 uppercase tracking-[0.06em] pt-2">
-                {" "}
-                Born in Heaven, Worn on Earth
-              </p>{" "}
-            </div>{" "}
-          </div>{" "}
-        </div>
+        <MobileMenu
+          links={navLinks.map((l) => ({ label: l.label, href: l.href, badge: "badge" in l ? (l.badge as string) : undefined }))}
+          active={currentPage === "discovery-set" ? "Discovery Set" : currentPage === "perfumes" ? "All Perfumes" : undefined}
+          isLoggedIn={isLoggedIn}
+          userName={userName}
+          onClose={() => setMobileNavOpen(false)}
+          onHome={() => onNavigate?.("home")}
+          onDiscovery={() => onNavigate?.("discovery-set")}
+          onAccount={() => onOpenAccount?.()}
+          onLink={(label) => {
+            if (label === "All Perfumes" || label === "Perfumes") onNavigate?.("perfumes");
+            else if (label === "Discovery Set") onNavigate?.("discovery-set");
+            else if (label === "Best Sellers") onNavigate?.("bestsellers");
+            else if (label === "New Arrivals") onNavigate?.("new-arrivals");
+            else if (label === "Product Personalisation") onNavigate?.("personalisation");
+            else if (label === "Build Your Own Bundle") onNavigate?.("byob");
+            else if (label === "Track Your Order") onNavigate?.("track-order");
+            else onNavigate?.("home");
+          }}
+        />
       )}
     </>
   );
