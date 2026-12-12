@@ -298,7 +298,7 @@ export default function BoxStage({ scrollTurn, onSelectVial, restVials = false }
         <FloorVials
           floorY={(BOX.h / 2) * scale * 0.92}
           boxW={BOX.w * scale}
-          vialH={Math.max(52, BOX.h * scale * 0.36)}
+          vialH={Math.max(84, BOX.h * scale * 0.58)}
           onSelectVial={onSelectVial}
           still={reduced}
         />
@@ -429,9 +429,19 @@ export default function BoxStage({ scrollTurn, onSelectVial, restVials = false }
 }
 
 /**
- * Christmas: the six vials drop in one by one and land standing on the floor,
- * three each side of the case, then stay put. Tap one to read it.
+ * Christmas: the six vials tumble down one by one and come to rest lying on
+ * the floor round the case, scattered at odd angles. Tap one to read it.
  */
+// x (in case-widths from the centre), y (px-ish depth, + = nearer you), angle
+const SPILL: [number, number, number][] = [
+  [-1.05, 0.10, -78],
+  [-0.78, 0.55, 104],
+  [-1.45, 0.42, 66],
+  [0.95, 0.18, 96],
+  [1.35, 0.5, -112],
+  [0.62, 0.62, -70],
+];
+
 function FloorVials({
   floorY,
   boxW,
@@ -446,33 +456,34 @@ function FloorVials({
   still: boolean;
 }) {
   const vialW = (vialH * 24) / 110;
-  const gap = Math.max(vialW * 1.9, 34);
   const names = (n: string) => n.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2 z-[3]" style={{ transform: `translateY(${floorY}px)` }}>
       <style>{`
-        .fv { position:absolute; bottom:0; pointer-events:auto; background:none; border:0; padding:0; cursor:pointer;
-          transform-origin: 50% 100%; animation: fvDrop .9s cubic-bezier(.45,0,.55,1) both; }
-        .fv svg { display:block; width:100%; height:100%; filter: drop-shadow(0 6px 6px rgba(0,0,0,.28)); }
-        .fv::after { content:''; position:absolute; left:-30%; right:-30%; bottom:-4px; height:8px; border-radius:50%;
-          background: radial-gradient(closest-side, rgba(0,0,0,.28), transparent); z-index:-1; }
-        .fv:hover { transform: translateY(-4px); transition: transform .2s ease; }
-        .fv span.n { position:absolute; left:50%; top:calc(100% + 8px); transform:translateX(-50%); white-space:nowrap;
-          font-family: var(--font-mono); font-size: 10px; letter-spacing:.04em; text-transform:uppercase; color: rgba(22,22,22,.6); }
-        @keyframes fvDrop {
-          0% { transform: translateY(-140%) ; opacity:0; }
-          10% { opacity:1; }
-          62% { transform: translateY(0) scale(1.06,.92); }
-          78% { transform: translateY(-9%) scale(.98,1.03); }
-          100% { transform: none; }
+        .fv { position:absolute; pointer-events:auto; background:none; border:0; padding:0; cursor:pointer;
+          transform: translate(-50%, -50%); animation: fvFall 1s cubic-bezier(.5,0,.6,1) both; }
+        .fv .fv-b { display:block; transform: rotate(var(--a)); animation: fvTip 1s cubic-bezier(.3,.6,.4,1) both; animation-delay: inherit; }
+        .fv svg { display:block; width:100%; height:100%; filter: drop-shadow(0 5px 4px rgba(0,0,0,.3)); }
+        .fv::after { content:''; position:absolute; left:50%; top:50%; width:var(--sw); height:12px; transform: translate(-50%, 2px);
+          border-radius:50%; background: radial-gradient(closest-side, rgba(0,0,0,.3), transparent); z-index:-1; }
+        .fv:hover .fv-b { transform: rotate(var(--a)) scale(1.06); transition: transform .2s ease; }
+        .fv span.n { position:absolute; left:50%; top:calc(50% + var(--lh)); transform:translateX(-50%); white-space:nowrap; pointer-events:none;
+          font-family: var(--font-mono); font-size: 10px; letter-spacing:.04em; text-transform:uppercase; color: rgba(22,22,22,.55); }
+        @keyframes fvFall {
+          0% { transform: translate(-50%, -50%) translateY(-260px); opacity:0; }
+          12% { opacity:1; }
+          55% { transform: translate(-50%, -50%) translateY(0); }
+          70% { transform: translate(-50%, -50%) translateY(-14px); }
+          85%, 100% { transform: translate(-50%, -50%); }
         }
-        @media (max-width: 640px) { .fv span.n { font-size: 9px; } }
+        @keyframes fvTip { 0%, 50% { transform: rotate(0deg); } 100% { transform: rotate(var(--a)); } }
+        @media (max-width: 640px) { .fv span.n { display:none; } }
       `}</style>
       {DISCOVERY_FRAGRANCES.slice(0, 6).map((f, i) => {
-        const side = i < 3 ? -1 : 1;
-        const k = i < 3 ? 2 - i : i - 3; // nearest the case first
-        const x = side * (boxW / 2 + gap * 0.9 + k * gap) - vialW / 2;
-        const lift = k % 2 ? 6 : 0; // a slightly staggered line, not a ruler
+        const [fx, fy, a] = SPILL[i];
+        const room = (typeof window !== "undefined" ? window.innerWidth : 1200) / 2 - vialH * 0.55 - 6;
+        const x = Math.max(-room, Math.min(room, fx * boxW));
+        const y = fy * vialW * 1.4;
         return (
           <button
             key={f.id}
@@ -482,14 +493,18 @@ function FloorVials({
             aria-label={`Read about ${names(f.name)}`}
             style={{
               left: x,
-              bottom: lift,
+              top: y,
               width: vialW,
               height: vialH,
-              animationDelay: still ? "0s" : `${0.5 + i * 0.16}s`,
+              zIndex: fy > 0.3 ? 2 : 0,
+              ["--a" as string]: `${a}deg`,
+              ["--sw" as string]: `${vialH * 1.05}px`,
+              ["--lh" as string]: `${vialW * 0.9}px`,
+              animationDelay: still ? "0s" : `${0.4 + i * 0.22}s`,
               animationDuration: still ? "0s" : undefined,
             }}
           >
-            <span style={{ display: "block", width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: vialSvg(names(f.name), f.colorHex) }} />
+            <span className="fv-b" style={{ width: "100%", height: "100%", animationDuration: still ? "0s" : undefined }} dangerouslySetInnerHTML={{ __html: vialSvg(names(f.name), f.colorHex) }} />
             <span className="n">{names(f.name)}</span>
           </button>
         );
