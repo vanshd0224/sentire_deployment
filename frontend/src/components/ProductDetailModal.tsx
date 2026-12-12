@@ -7,6 +7,7 @@ import {
   type Review,
 } from "../data/reviews";
 import { trackViewContent } from "../utils/analytics";
+import OfferBox from "./OfferBox";
 
 interface ScentNote {
   name: string;
@@ -648,6 +649,7 @@ export default function ProductDetailModal({
                 Taxes Included • Free Shipping
               </span>{" "}
             </div>{" "}
+            <OfferBox size={selectedSize} price={basePrice} />
             {/* ── INTERACTIVE BOTTLE SIZE SELECTOR ── */}
             <div className="space-y-3">
               {" "}

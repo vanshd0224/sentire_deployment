@@ -146,3 +146,13 @@ export const OFFER_POSTERS = [
     accent: "#ffc98a",
   },
 ] as const;
+
+/** The Christmas offer a bottle of this size and price is part of, for badges. */
+export function offerBadge(size?: number, price?: number): { tag: string; line: string; hot?: boolean } | null {
+  if (!OFFERS_ON || !price) return null;
+  const kind = offerKind({ size, price, quantity: 1 });
+  if (kind === "low") return { tag: `3 for ₹${BUY3.toLocaleString("en-IN")}`, line: `Any 3 for ₹2,999 · any 2 for ₹2,199` };
+  if (kind === "high") return { tag: "🎁 Free Discovery Set", line: "Buy any 2 luxe 50 ml: Discovery Set (₹549) free", hot: true };
+  if (kind === "mini") return { tag: "Free with 50 ml", line: "Free with every 50 ml bottle" };
+  return null;
+}

@@ -9,6 +9,8 @@ import HeroRing from "./editorial/home/HeroRing";
 import HoverHero from "./editorial/home/HoverHero";
 import ChristmasHero from "./editorial/home/ChristmasHero";
 import OfferSlider from "./components/OfferSlider";
+import FreeDiscoveryOffer from "./components/FreeDiscoveryOffer";
+import OfferPopup from "./components/OfferPopup";
 import ChristmasFx from "./components/ChristmasFx";
 import { isChristmasSeason } from "./config/season";
 
@@ -833,6 +835,11 @@ export default function App() {
               />
             )}
             <OfferSlider onShop={() => handleNavigate("perfumes", { size: 50 })} />
+            <FreeDiscoveryOffer
+              onAddToCart={handleAddToCart}
+              onOpenCart={() => handleNavigate("cart")}
+              onDiscovery={() => handleNavigate("discovery-set")}
+            />
             <WatchAndBuy
               onAddToCart={handleAddToCart}
               onOpenCart={() => handleNavigate("cart")}
@@ -874,6 +881,7 @@ export default function App() {
 
         <Footer onNavigate={handleNavigate} />
         {XMAS_HERO && <ChristmasFx />}
+        <OfferPopup page={currentPage} onShop={() => handleNavigate("perfumes", { size: 50 })} />
 
         {!isCartOpen &&
           !isBundleModalOpen &&

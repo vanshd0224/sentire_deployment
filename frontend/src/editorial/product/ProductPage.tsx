@@ -7,6 +7,7 @@ import { trackViewContent } from "../../utils/analytics";
 import ProductCard from "../ProductCard";
 import { EASE_OUT_EXPO } from "../motion";
 import { BACKEND_URL } from "../../config/backend";
+import OfferBox from "../../components/OfferBox";
 
 /*
  * The product page, in the house style: the bottle large on the left, the
@@ -494,6 +495,7 @@ export default function ProductPage({
               )}
             </div>
             <p className="mt-1 text-[12px] text-stone">Inclusive of taxes · Free shipping over ₹999</p>
+            <OfferBox size={size} price={price} />
 
             {/* size */}
             <fieldset className="mt-4">

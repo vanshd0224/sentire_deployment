@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import type { PerfumeProduct } from "../data/perfumes";
 import { EASE_OUT_EXPO } from "./motion";
+import { offerBadge } from "../utils/offers";
 
 interface ProductCardProps {
   product: PerfumeProduct;
@@ -31,6 +32,8 @@ export default function ProductCard({
   const image = product.sizeImages?.[size]?.[0] ?? product.img;
   const hoverImage = product.sizeImages?.[size]?.[1] ?? image;
   const soldOut = product.outOfStockSizes?.includes(size as 10 | 30 | 50);
+  const offer = offerBadge(size, price);
+  const pctOff = mrp && price && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   const handleAdd = () => {
     if (soldOut || !price) return;
@@ -112,6 +115,18 @@ export default function ProductCard({
           )}
         </motion.div>
 
+        {offer && (
+          <span
+            className="absolute inset-x-2 bottom-2 z-[2] truncate rounded-md px-2 py-1 text-center text-[10.5px] sm:text-[11.5px] font-extrabold uppercase tracking-[0.04em] shadow-md"
+            style={
+              offer.hot
+                ? { background: "linear-gradient(90deg,#7d0f1f,#b3182f,#7d0f1f)", color: "#ffe9a8", border: "1px solid #f5d68a" }
+                : { background: "linear-gradient(90deg,#c9a24a,#f5d68a,#c9a24a)", color: "#1a1206" }
+            }
+          >
+            🎄 {offer.tag}
+          </span>
+        )}
         {product.badge && (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-paper/90 px-2 py-0.5 font-mono text-[10px] uppercase font-bold tracking-wider text-ink shadow-xs border border-black/10 max-w-[85%] truncate">
             {BADGE_COPY[product.badge] ?? product.badge}
@@ -171,6 +186,11 @@ export default function ProductCard({
             {mrp && mrp > (price ?? 0) && (
               <span className="ml-1.5 font-mono text-[10px] sm:text-[11px] text-stone line-through tabular-nums font-normal">
                 ₹{mrp.toLocaleString("en-IN")}
+              </span>
+            )}
+            {pctOff >= 5 && (
+              <span className="ml-1.5 rounded px-1 py-[1px] text-[10px] sm:text-[11px] font-extrabold text-[#b3182f] bg-[#b3182f]/10 tabular-nums">
+                {pctOff}% off
               </span>
             )}
           </p>

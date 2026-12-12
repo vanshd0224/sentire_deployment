@@ -7,29 +7,6 @@ import ProductDetailModal from "./ProductDetailModal";
 import type { PerfumeProduct } from "../types/appTypes";
 export type { PerfumeProduct };
 
-const EXCLUSIVE_PURPLE_OUD: PerfumeProduct = {
-  id: "purple-oud",
-  sizeImages: {
-    50: [
-      "/assets/perfumes/purple-oud-50ml-2.png?v=3",
-      "/assets/perfumes/purple-oud-50ml-1.png?v=2",
-      "/assets/perfumes/purple-oud-50ml-3.png?v=2",
-    ],
-  },
-  num: "No. 08",
-  name: "Purple Oud",
-  desc: "Smoky Cambodian Oud, Saffron & Amethyst Rose",
-  fullDesc:
-    "Purple Oud by SENTIRE By PC is a majestic, brooding composition created exclusively for connoisseurs of deep, magnetic sillage. Opens with smoky Cambodian oud and fiery saffron threads, evolving into a heart of velvety amethyst rose, and settling into a long-lasting base of warm amberwood and dark resinous accords.",
-  scentFamily: "woody",
-  moods: ["party", "date-night"],
-  sizes: [50],
-  outOfStockSizes: [],
-  prices: { 50: 1489 },
-  badge: "exclusive",
-  img: "/assets/perfumes/purple-oud-50ml-2.png?v=3",
-  traces: ["Cambodian Oud", "Fiery Saffron", "Amethyst Rose", "Amberwood"],
-};
 
 import type { CartItem } from "./CartDrawer";
 
@@ -289,12 +266,6 @@ export default function PerfumesPage({
   );
 
 
-  const getItemQuantity = (productId: string, size: number): number => {
-    const item = cartItems.find(
-      (ci) => ci.productId === productId && ci.size === size,
-    );
-    return item ? item.quantity : 0;
-  };
 
 
   const renderProductCard = (p: PerfumeProduct, i: number) => (
@@ -443,7 +414,7 @@ export default function PerfumesPage({
                 {" "}
                 SENTIRE BY PC
               </span>{" "}
-              <LibraryHeading className="font-display text-4xl sm:text-5xl lg:text-6xl text-ink font-normal leading-[1.08] tracking-tight">
+              <LibraryHeading className="font-display text-[26px] sm:text-3xl lg:text-[40px] text-ink font-normal leading-[1.1] tracking-tight">
                 {" "}
                 The Perfume Library
               </LibraryHeading>{" "}
@@ -699,150 +670,7 @@ export default function PerfumesPage({
         ) : (
           <>
             {" "}
-            {/* ── SECTION 1: PURPLE OUD — VOGUE STYLE HIGH LUXURY BANNER (TOP HERO PRODUCT) ── */}
-            <section className="on-dark relative overflow-hidden rounded-[4px] bg-[#0e0e0e] border border-[color:var(--accent)]/30 text-white p-5 sm:p-8 lg:p-16 shadow-2xl">
-              {" "}
-              <div className="pointer-events-none absolute top-0 right-0 h-96 w-96 rounded-full bg-[#6b1422]/15 blur-3xl opacity-60" />{" "}
-              <div className="relative z-10 flex flex-col-reverse lg:grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                {" "}
-                <div className="lg:col-span-7 space-y-3 sm:space-y-6 w-full text-left">
-                  {" "}
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--accent)]/40 bg-[#6b1422]/15 px-3 py-1 text-[8px] max-sm:text-[12px] sm:text-[9px] font-bold uppercase tracking-[0.06em] text-[color:var(--accent)]">
-                    {" "}
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#6b1422] animate-ping" />{" "}
-                    HAUTE PARFUMERIE · 50 ML EXCLUSIVE
-                  </div>{" "}
-                  <h2
-                    onClick={() =>
-                      openDetail(EXCLUSIVE_PURPLE_OUD)
-                    }
-                    className="font-display text-3xl sm:text-4xl lg:text-6xl text-white font-normal leading-[1.05] tracking-tight cursor-pointer hover:text-[color:var(--accent)] transition-colors"
-                  >
-                    {" "}
-                    Purple Oud
-                  </h2>{" "}
-                  <p className="text-xs sm:text-sm lg:text-base text-white/70 font-light leading-relaxed max-w-xl">
-                    {" "}
-                    A majestic, brooding composition of smoky Cambodian oud,
-                    fiery saffron threads, and velvety amethyst rose. Created
-                    exclusively for connoisseurs of deep, magnetic sillage.
-                  </p>{" "}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 pt-2">
-                    {" "}
-                    <div>
-                      {" "}
-                      <span className="text-[9px] max-sm:text-[12px] sm:text-[10px] font-bold uppercase tracking-[0.06em] text-[color:var(--accent)]/70 block">
-                        {" "}
-                        Exclusive Edition
-                      </span>{" "}
-                      <div className="flex items-baseline gap-3">
-                        <span className="font-sans font-bold text-2xl sm:text-3xl text-[color:var(--accent)] tracking-tight inline-flex items-baseline gap-0.5">
-                          ₹1,489
-                        </span>
-                        <span className="font-sans text-sm text-white/40 line-through inline-flex items-baseline gap-0.5">
-                          MRP ₹1,859
-                        </span>
-                      </div>{" "}
-                    </div>{" "}
-                    <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-                      {" "}
-                      {(() => {
-                        const purpleOudQty = getItemQuantity(
-                          EXCLUSIVE_PURPLE_OUD.id,
-                          50,
-                        );
-                        if (purpleOudQty > 0) {
-                          return (
-                            <div className="on-dark flex-1 sm:flex-none flex items-center gap-3 rounded-full bg-[#111111] border border-[color:var(--accent)] px-6 py-2.5 text-white shadow-lg">
-                              {" "}
-                              <button
-                                onClick={() =>
-                                  onUpdateCartQuantity?.(
-                                    EXCLUSIVE_PURPLE_OUD.id,
-                                    50,
-                                    -1,
-                                  )
-                                }
-                                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-[color:var(--accent)] hover:bg-[#6b1422] hover:text-white transition-all cursor-pointer"
-                              >
-                                {" "}
-                                −
-                              </button>{" "}
-                              <span className="text-xs font-extrabold text-[#e7bcc3] uppercase tracking-wider px-2">
-                                {" "}
-                                {purpleOudQty} IN BAG (50ML)
-                              </span>{" "}
-                              <button
-                                onClick={() =>
-                                  onUpdateCartQuantity?.(
-                                    EXCLUSIVE_PURPLE_OUD.id,
-                                    50,
-                                    1,
-                                  )
-                                }
-                                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-[color:var(--accent)] hover:bg-[#6b1422] hover:text-white transition-all cursor-pointer"
-                              >
-                                {" "}
-                                +
-                              </button>{" "}
-                            </div>
-                          );
-                        }
-
-                        return (
-                          <button
-                            onClick={() => {
-                              onAddToCart?.(
-                                {
-                                  id: EXCLUSIVE_PURPLE_OUD.id,
-                                  name: EXCLUSIVE_PURPLE_OUD.name,
-                                  num: EXCLUSIVE_PURPLE_OUD.num,
-                                  img: "/assets/purple-oud-banner.png?v=6",
-                                },
-                                50,
-                                1489,
-                              );
-                              showToast("Added Purple Oud (50 ML) to Bag");
-                            }}
-                            className="flex-1 sm:flex-none rounded-full bg-[#6b1422] px-4 py-3 sm:px-8 sm:py-3.5 text-[10px] max-sm:text-[12px] sm:text-xs font-bold uppercase tracking-[0.15em] text-white hover:bg-[#4f0e19] transition-all shadow-lg cursor-pointer min-h-[44px]"
-                          >
-                            {" "}
-                            Acquire 50 ML Bottle
-                          </button>
-                        );
-                      })()}
-                      <button
-                        onClick={() =>
-                          openDetail(EXCLUSIVE_PURPLE_OUD)
-                        }
-                        className="flex-1 sm:flex-none rounded-full border border-[color:var(--accent)]/40 bg-white/5 px-4 py-3 sm:px-6 sm:py-3.5 text-[10px] max-sm:text-[12px] sm:text-xs font-bold uppercase tracking-[0.15em] text-[color:var(--accent)] hover:bg-[#6b1422] hover:text-white transition-all cursor-pointer min-h-[44px]"
-                      >
-                        {" "}
-                        Explore Details
-                      </button>{" "}
-                    </div>{" "}
-                  </div>{" "}
-                </div>{" "}
-                <div className="lg:col-span-5 flex justify-center w-full">
-                  {" "}
-                  <div
-                    onClick={() =>
-                      openDetail(EXCLUSIVE_PURPLE_OUD)
-                    }
-                    className="on-dark relative aspect-square w-full max-w-[320px] sm:w-80 lg:w-96 overflow-hidden rounded-[4px] border border-[color:var(--accent)]/40 bg-[#0e0e0e] shadow-2xl group cursor-pointer"
-                  >
-                    {" "}
-                    <img
-                      src={"/assets/purple-oud-banner.png?v=6"}
-                      alt="Sentire Purple Oud 50ml limited edition extrait de parfum with 35%+ perfume oil concentration and laser bottle engraving"
-                      width="400"
-                      height="400"
-                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                    />{" "}
-                  </div>{" "}
-                </div>{" "}
-              </div>{" "}
-            </section>{" "}
+            {/* Purple Oud banner removed; it is in the grid below */}
             {/* ── SECTION 2: AVAILABLE IN 10 / 30 / 50 ML ── */}
             {filteredAllSizes.length > 0 && (
               <section className="space-y-8">
