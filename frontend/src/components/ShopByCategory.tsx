@@ -28,8 +28,9 @@ const categories = [
   {
     title: "Build Your Own Bundle",
     subtitle: "Curate Your Perfect Set",
-    image: "/images/opt/curated-byob.webp",
+    image: "/images/opt/curated-byob-shelf.webp",
     isByob: true,
+    words: true, // headline written over the plain wall at the top of the photo
   },
 ];
 
@@ -106,6 +107,22 @@ export default function ShopByCategory({ onNavigate }: ShopByCategoryProps) {
                       loading="lazy"
                       decoding="async"
                     />{" "}
+                    {(cat as any).words && (
+                      <div className="pointer-events-none absolute inset-x-0 top-[5%] z-[1] text-center text-[#6b1422]">
+                        <p className="font-display text-[13px] md:text-[clamp(12px,1.15vw,16px)] font-extrabold uppercase tracking-[0.12em] leading-none">
+                          Create your own
+                        </p>
+                        <p
+                          className="text-[40px] md:text-[clamp(32px,3.2vw,46px)] leading-[0.95]"
+                          style={{ fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: "italic" }}
+                        >
+                          Bundle
+                        </p>
+                        <p className="mt-1 text-[9.5px] md:text-[clamp(8.5px,0.75vw,10.5px)] font-bold uppercase tracking-[0.14em] opacity-80">
+                          Pick 2 – 4 · save up to ₹400
+                        </p>
+                      </div>
+                    )}
                     {/* Gradient Scrim */}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#080604]/85 via-[#080604]/20 to-transparent" />{" "}
                     {/* Floating Glass Pill */}
