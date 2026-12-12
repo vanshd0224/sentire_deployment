@@ -1,4 +1,5 @@
-import { DISCOVERY_PRICE, offerNudge, type OfferLine, type OfferResult } from "../utils/offers";
+import { DISCOVERY_PRICE, freeMiniPick, offerNudge, type OfferLine, type OfferResult } from "../utils/offers";
+import { ALL_PERFUMES } from "../data/perfumes";
 
 /**
  * In the bag: the Christmas offer that's applied, and a nudge towards the
@@ -16,7 +17,8 @@ export default function OfferStrip({
   onAdd?: (item: any) => void;
 }) {
   const nudge = offerNudge(lines);
-  if (!nudge && !(applied && offer.amount)) return null;
+  const mini = onAdd ? freeMiniPick(lines, ALL_PERFUMES) : null;
+  if (!nudge && !mini && !(applied && offer.amount)) return null;
   return (
     <div
       className="rounded-xl px-3 py-2.5 text-[12px] leading-snug"
@@ -51,6 +53,31 @@ export default function OfferStrip({
               Add free
             </button>
           )}
+        </p>
+      )}
+      {mini && (
+        <p className={nudge || (applied && offer.amount) ? "mt-1.5" : ""}>
+          🎅 Your free 10 ml {mini.product.name} is waiting
+          <button
+            type="button"
+            className="ml-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+            style={{ background: "#f5d68a", color: "#1a1206" }}
+            onClick={() => {
+              const img = mini.product.sizeImages?.[10]?.[0] ?? mini.product.img;
+              onAdd?.({
+                productId: mini.product.id,
+                id: mini.product.id,
+                name: mini.product.name,
+                price: mini.price,
+                size: 10,
+                quantity: 1,
+                image: img,
+                img,
+              });
+            }}
+          >
+            Add free
+          </button>
         </p>
       )}
     </div>

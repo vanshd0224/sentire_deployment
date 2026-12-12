@@ -92,13 +92,11 @@ export function offerNudge(lines: OfferLine[]): { text: string; addDiscovery?: b
   const n = (k: Kind) => lines.filter((l) => offerKind(l) === k).reduce((s, l) => s + l.quantity, 0);
   const low = n("low");
   const high = n("high");
-  const mini = n("mini");
   const disc = n("disc");
   if (high >= 2 && disc < Math.floor(high / 2)) return { text: "Your Discovery Set is free! Add it to the bag 🎁", addDiscovery: true };
   if (low % 3 === 2) return { text: `Add one more 50 ml and get all three for ₹${BUY3} 🎄` };
   if (low % 3 === 1 && low < 3) return { text: `Add one more 50 ml and get both for ₹${BUY2} 🎄` };
   if (high % 2 === 1) return { text: "Add another 50 ml luxe bottle and get a Discovery Set free 🎁" };
-  if (low + high > 0 && mini === 0) return { text: "Add any 10 ml: it's free with your 50 ml 🎅" };
   if (low + high === 0) return { text: `Christmas offers: 3 × 50 ml for ₹${BUY3} · 2 for ₹${BUY2} · free 10 ml with any 50 ml` };
   return null;
 }
@@ -154,5 +152,28 @@ export function offerBadge(size?: number, price?: number): { tag: string; line: 
   if (kind === "low") return { tag: `3 for ₹${BUY3.toLocaleString("en-IN")}`, line: `Any 3 for ₹2,999 · any 2 for ₹2,199` };
   if (kind === "high") return { tag: "🎁 Free Discovery Set", line: "Buy any 2 luxe 50 ml: Discovery Set (₹549) free", hot: true };
   if (kind === "mini") return { tag: "Free with 50 ml", line: "Free with every 50 ml bottle" };
+  return null;
+}
+
+/**
+ * A 10 ml that would be free if added now: the 10 ml of a 50 ml already in
+ * the bag, picked so the bag's saving grows by its whole price. Null if none.
+ */
+export function freeMiniPick<P extends { id: string; name: string; prices?: Record<number, number>; sizeImages?: Record<number, string[]>; img?: string }>(
+  lines: OfferLine[],
+  catalog: P[],
+): { product: P; price: number } | null {
+  if (!OFFERS_ON) return null;
+  const now = bestOffer(lines).amount;
+  const seen = new Set<string>();
+  for (const l of lines) {
+    if (l.size !== 50 || !l.productId || seen.has(l.productId)) continue;
+    seen.add(l.productId);
+    const p = catalog.find((c) => c.id === l.productId);
+    const price = p?.prices?.[10];
+    if (!p || !price) continue;
+    const next = bestOffer([...lines, { productId: p.id, size: 10, price, quantity: 1 }]).amount;
+    if (next - now >= price) return { product: p, price };
+  }
   return null;
 }
