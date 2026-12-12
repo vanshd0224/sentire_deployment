@@ -1,6 +1,9 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { EASE_OUT_EXPO, useMotionBudget } from "../motion";
+import { isChristmasSeason } from "../../config/season";
+
+const XMAS = isChristmasSeason();
 
 /**
  * Words rise out of their own line, one after another, the first time the
@@ -59,6 +62,20 @@ export function KineticText({
 
 /** A hairline that draws itself from the left when it scrolls into view. */
 export function DrawnRule({ light = false }: { light?: boolean }) {
+  if (XMAS) {
+    // Christmas: the rule is a string of fairy lights
+    return (
+      <motion.div
+        className="xmas-garland w-full origin-left"
+        data-light={light ? "1" : undefined}
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 1 }}
+        transition={{ duration: 1.4, ease: EASE_OUT_EXPO }}
+        aria-hidden
+      />
+    );
+  }
   return (
     <motion.div
       className="h-px w-full origin-left"

@@ -1,3 +1,4 @@
+import { isChristmasSeason } from "../config/season";
 const items = [
   {
     text: "GET FLAT ₹100 OFF ON ORDERS ABOVE ₹999 - USE CODE PC100",
@@ -18,6 +19,7 @@ const items = [
 ];
 
 export default function AnnouncementBar() {
+  const xmas = isChristmasSeason();
   return (
     <>
       {" "}
@@ -28,7 +30,7 @@ export default function AnnouncementBar() {
         }
         .sentire-announcement-bar {
           display: block !important;
-          background-color: #000000 !important;
+          background-color: ${xmas ? "#7d0f1f" : "#000000"} !important;
           border-bottom: 1px solid rgba(107,20,34, 0.25);
         }
         .sentire-marquee-track {
@@ -49,7 +51,7 @@ export default function AnnouncementBar() {
               {" "}
               <span>{item.text}</span>{" "}
               <span className="ml-4 sm:ml-8 text-[color:var(--accent)]">
-                {item.icon}
+                {xmas ? <span style={{ color: "#f3cf73" }}>❄</span> : item.icon}
               </span>{" "}
             </span>
           ))}
@@ -62,7 +64,7 @@ export default function AnnouncementBar() {
               {" "}
               <span>{item.text}</span>{" "}
               <span className="ml-4 sm:ml-8 text-[color:var(--accent)]">
-                {item.icon}
+                {xmas ? <span style={{ color: "#f3cf73" }}>❄</span> : item.icon}
               </span>{" "}
             </span>
           ))}

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import SentireLogo from "./SentireLogo";
 import type { PageName } from "../types/appTypes";
+import { isChristmasSeason } from "../config/season";
+
+const XMAS = isChristmasSeason();
 
 interface FooterProps {
   onNavigate?: (page: PageName) => void;
@@ -225,7 +228,18 @@ function MobileAccordionColumn({
 
 export default function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="w-full bg-[#f2f2f0] border-t border-[color:var(--accent)]/15">
+    <footer className="relative w-full bg-[#f2f2f0] border-t border-[color:var(--accent)]/15">
+      {XMAS && (
+        <div className="xmas-foot">
+          <svg className="xmas-foot-snow" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 12 V7 Q8 2 18 5 T40 4 T62 6 T86 3 T110 5 T134 3.5 T158 6 T182 4 T206 5.5 T230 3 T254 5 T278 3.5 T302 6 T326 4 T350 5.5 T374 3.5 Q390 3 400 7 V12 Z" fill="#fff" />
+          </svg>
+          <div className="xmas-garland w-full" data-light="1" aria-hidden />
+          <p className="xmas-foot-line">
+            <span aria-hidden>✦</span> Merry Christmas from SENTIRE, Jaipur <span aria-hidden>✦</span>
+          </p>
+        </div>
+      )}
       {" "}
       <div className="mx-auto max-w-[1440px] px-5 py-10 sm:py-14 lg:px-12">
         {" "}

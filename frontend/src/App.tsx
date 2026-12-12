@@ -8,6 +8,7 @@ import HeroRing from "./editorial/home/HeroRing";
 // import Hero from "./components/Hero";
 import HoverHero from "./editorial/home/HoverHero";
 import ChristmasHero from "./editorial/home/ChristmasHero";
+import ChristmasFx from "./components/ChristmasFx";
 import { isChristmasSeason } from "./config/season";
 
 const XMAS_HERO = isChristmasSeason();
@@ -602,6 +603,8 @@ export default function App() {
     // Trigger real-time Shopify Storefront GraphQL mutation (cartCreate / cartLinesAdd)
     syncAddToCartToShopifyStorefront(newItem, qtyToAdd);
 
+    // the Christmas effects send a little gift into the bag
+    window.dispatchEvent(new CustomEvent("sentire:added"));
     // Stay on current page, update cart count badge, and show toast notification!
     setCartToast({
       id: Date.now(),
@@ -868,6 +871,7 @@ export default function App() {
         </Suspense>
 
         <Footer onNavigate={handleNavigate} />
+        {XMAS_HERO && <ChristmasFx />}
 
         {!isCartOpen &&
           !isBundleModalOpen &&

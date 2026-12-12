@@ -4,6 +4,9 @@ import { fetchShiprocketOrder, saveOrder } from "../utils/shiprocketCheckout";
 import { trackEvent } from "../utils/analytics";
 import { isLoggedIn } from "../utils/account";
 import { API_BASE } from "../utils/partners";
+import { isChristmasSeason } from "../config/season";
+
+const XMAS = isChristmasSeason();
 
 type Order = Awaited<ReturnType<typeof fetchShiprocketOrder>>;
 
@@ -120,8 +123,20 @@ export default function OrderSuccessPage({
     state === "placed" ? "Order confirmed" : state === "failed" ? "Order not placed" : "Order received";
 
   return (
-    <main className="flex min-h-[70svh] w-full items-center justify-center bg-[#f2f2f0] px-5 py-24 text-ink">
-      <div className="max-w-xl text-center">
+    <main className="relative flex min-h-[70svh] w-full items-center justify-center overflow-hidden bg-[#f2f2f0] px-5 py-24 text-ink">
+      {XMAS && state === "placed" && (
+        <>
+          <style>{`
+            .xos-sleigh { position:absolute; top:5%; left:0; width:min(72vw, 560px); pointer-events:none;
+              transform: translateX(110vw); animation: xosFly 5.2s cubic-bezier(.45,0,.55,1) .5s forwards;
+              filter: drop-shadow(0 10px 16px rgba(0,0,0,.18)); }
+            @keyframes xosFly { to { transform: translate(-110%, -24px); } }
+            @media (prefers-reduced-motion: reduce) { .xos-sleigh { display:none; } }
+          `}</style>
+          <img src="/xmas/sleigh.webp" alt="" className="xos-sleigh" aria-hidden />
+        </>
+      )}
+      <div className="relative max-w-xl text-center">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/55 max-sm:text-[12px]">
           {state === "loading" ? "One moment" : eyebrow}
         </p>
@@ -153,6 +168,11 @@ export default function OrderSuccessPage({
               )}
             </h1>
 
+            {XMAS && state === "placed" && (
+              <p className="mt-4 text-[15px] font-medium text-[#b3122b]">
+                Santa has your gift. It's in his sack and on its way.
+              </p>
+            )}
             <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-ink/70">
               {state === "failed"
                 ? "No money has been taken for this order. Your bag is just as you left it, so you can try again."

@@ -2062,3 +2062,68 @@ h3 em,
     transform: translateX(var(--drift-to));
   }
 }
+
+/* ── Christmas (in season only; see config/season) ─────────────────────
+   Section rules become a string of fairy lights. */
+.xmas-garland {
+  position: relative;
+  height: 12px;
+}
+.xmas-garland::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 1px;
+  background: var(--color-rule);
+}
+.xmas-garland[data-light]::before {
+  background: rgba(242, 242, 240, 0.3);
+}
+.xmas-garland::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 6px 8px, #d62839 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 18px 8px, #e7b43a 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 30px 8px, #2a9d5c 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 42px 8px, #f0d9a8 0 2.6px, transparent 3.2px);
+  background-size: 48px 12px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 0 3px rgba(255, 200, 120, 0.6));
+  animation: xmasGarland 2.6s ease-in-out infinite;
+}
+@keyframes xmasGarland {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-garland::after { animation: none; }
+}
+
+/* Footer: a night-blue band with snow on it, lights and a greeting */
+.xmas-foot {
+  position: relative;
+  background: linear-gradient(180deg, #10224d, #0a1736);
+  padding: 8px 0 12px;
+  text-align: center;
+}
+.xmas-foot-snow {
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 100%;
+  height: 12px;
+  filter: drop-shadow(0 1px 1px rgba(10, 25, 60, 0.35));
+}
+.xmas-foot-line {
+  margin-top: 6px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: #f3e9d2;
+}
+.xmas-foot-line span {
+  color: #f3cf73;
+}
