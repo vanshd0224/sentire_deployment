@@ -27,7 +27,6 @@ type Particle = { el: HTMLSpanElement; x: number; y: number; vx: number; vy: num
 
 export default function ChristmasHero({
   onNavigate,
-  onSelectProduct,
 }: {
   onNavigate?: (page: PageName, filters?: PerfumeFilterOptions) => void;
   onSelectProduct?: (p: PerfumeProduct) => void;
@@ -388,21 +387,6 @@ export default function ChristmasHero({
     if (m) m.classList.add("active");
   };
 
-  // where each bottle settles in the fan
-  const spread = phone ? 54 : 62;
-  const fan = bottles.map((b, i) => {
-    const a = ((i - (bottles.length - 1) / 2) / ((bottles.length - 1) / 2)) * spread;
-    const rad = (a * Math.PI) / 180;
-    const centre = i === (bottles.length - 1) / 2;
-    return {
-      ...b,
-      dx: Math.sin(rad) * stage.r,
-      dy: -Math.cos(rad) * stage.r * 0.5 - (phone ? 20 : stage.r * 0.1),
-      rot: a * 0.28,
-      delay: Math.abs(i - (bottles.length - 1) / 2) * 0.075,
-      big: centre,
-    };
-  });
 
   return (
     <section
@@ -530,7 +514,7 @@ export default function ChristmasHero({
       <span ref={sprayPuff} className="xh-puff" aria-hidden />
       <div ref={fx} className="xh-fx" aria-hidden />
 
-      {/* the sack, and the bottles that come out of it */}
+      {/* the sack, and the Christmas offers that come out of it */}
       <div
         className="xh-stage"
         style={
@@ -540,48 +524,14 @@ export default function ChristmasHero({
         }
       >
         <div className="xh-glow" style={{ top: `${MOUTH * 100}%` }} aria-hidden />
-        <div className="xh-fan" style={{ position: "absolute", left: 0, right: 0, top: `${MOUTH * 100 + 6}%`, height: 0 }}>
-          {fan.map((b) => {
-            const h = b.big ? Math.round(stage.h * 1.25) : stage.h;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                className="xh-bottle"
-                aria-label={`${b.name}, from ₹${b.from.toLocaleString("en-IN")}`}
-                onClick={() => (b.p && onSelectProduct ? onSelectProduct(b.p) : onNavigate?.("perfumes"))}
-                style={{
-                  height: h,
-                  transform:
-                    phase === "open"
-                      ? `translate(calc(-50% + ${b.dx}px), ${b.dy}px) rotate(${b.rot}deg)`
-                      : undefined,
-                  transitionDelay: phase === "open" ? `${b.delay}s` : "0s",
-                }}
-              >
-                <span className="bob" style={{ animationDelay: `${b.delay * 4}s` }}>
-                  <img src={b.src} alt="" loading="eager" decoding="async" />
-                </span>
-                <span className="tag">
-                  {b.name} · from ₹{b.from.toLocaleString("en-IN")}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <SackOfferFan open={phase === "open"} phone={phone} onShop={() => onNavigate?.("perfumes", { size: 50 })} />
         <div ref={sackBox} className="absolute inset-0" aria-hidden>
           <span className="xh-shadow" />
           <div ref={sackFall} className="xh-sack-fall">
             <img src="/xmas/sack.webp" alt="" style={{ opacity: phase === "open" ? 0 : 1 }} />
             <img src="/xmas/sack-open.webp" alt="" style={{ opacity: phase === "open" ? 1 : 0 }} />
-            {phase === "open" && <SackOffers />}
           </div>
         </div>
-        {!phone && (
-          <span className="xh-hint" style={{ top: "calc(100% + 8px)" }}>
-            Pick a bottle to open it
-          </span>
-        )}
       </div>
 
       {/* the words, there from the first paint */}
@@ -619,45 +569,61 @@ export default function ChristmasHero({
   );
 }
 
-/** Christmas offers popping out of the open sack, one after another. */
+/** The Christmas offers: they fly out of the open sack one by one and fan out above it. */
 const SACK_OFFERS = [
   ["Any 3 × 50 ml", "₹2,999"],
   ["Any 2 × 50 ml", "₹2,199"],
   ["Buy 2 luxe 50 ml", "Discovery Set free"],
   ["With every 50 ml", "10 ml free"],
 ];
-function SackOffers() {
-  const [k, setK] = useState(0);
-  useEffect(() => {
-    const t = window.setInterval(() => setK((x) => (x + 1) % SACK_OFFERS.length), 2800);
-    return () => window.clearInterval(t);
-  }, []);
-  const [a, b] = SACK_OFFERS[k];
+function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; onShop: () => void }) {
+  // where each tag settles, from the sack's mouth (px) and its tilt
+  const spots = phone
+    ? [[-78, -150, -5], [78, -150, 5], [-84, -84, -3], [84, -84, 3]]
+    : [[-250, -70, -9], [-100, -155, -3], [100, -155, 3], [250, -70, 9]];
   return (
-    <span className="xh-so" aria-hidden>
+    <div className="xh-of" style={{ top: `${MOUTH * 100}%` }}>
       <style>{`
-        .xh-so { position:absolute; left:50%; bottom:79%; width:200%; height:120%; transform:translateX(-50%); overflow:hidden; pointer-events:none; }
-        .xh-so-tag { position:absolute; left:50%; bottom:0; display:flex; flex-direction:column; align-items:center; gap:1px; white-space:nowrap;
-          padding: 8px 14px 9px; border-radius: 10px; color:#1a1206; text-align:center;
-          background: linear-gradient(160deg, #fff6cf, #f1cf74 55%, #c99a3c); border:1px solid #fff2b8;
-          box-shadow: 0 10px 24px rgba(0,0,0,.45), 0 0 26px rgba(255,200,90,.55);
-          animation: xhSo 2.8s cubic-bezier(.2,.9,.25,1) both; }
-        .xh-so-tag::before { content:''; position:absolute; top:-7px; left:50%; width:10px; height:10px; transform:translateX(-50%);
+        .xh-of { position:absolute; left:50%; width:0; height:0; z-index:4; }
+        .xh-of-tag { position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; gap:2px; white-space:nowrap;
+          padding: 10px 16px 11px; border-radius: 12px; color:#1a1206; text-align:center; cursor:pointer; border:1px solid #fff2b8;
+          background: linear-gradient(160deg, #fff6cf, #f1cf74 55%, #c99a3c);
+          box-shadow: 0 12px 26px rgba(0,0,0,.45), 0 0 26px rgba(255,200,90,.45);
+          transform: translate(-50%, -50%) scale(.3); opacity:0;
+          transition: transform .9s cubic-bezier(.2,1.25,.35,1), opacity .35s ease; }
+        .xh-of-tag::before { content:''; position:absolute; top:-7px; left:50%; width:10px; height:10px; transform:translateX(-50%);
           border-radius:50%; border:2px solid #7d0f1f; background:#fff6cf; }
-        .xh-so-tag small { font-size: clamp(9px, .8vw, 11px); letter-spacing:.1em; text-transform:uppercase; font-weight:700; opacity:.75; }
-        .xh-so-tag b { font-family: var(--font-display); font-size: clamp(14px, 1.35vw, 20px); letter-spacing:-.02em; line-height:1.05; color:#7d0f1f; }
-        @keyframes xhSo {
-          0% { transform: translate(-50%, 110%) rotate(0deg) scale(.7); opacity:0; }
-          18% { transform: translate(-50%, -14%) rotate(-4deg) scale(1.04); opacity:1; }
-          26%, 78% { transform: translate(-50%, -8%) rotate(3deg) scale(1); opacity:1; }
-          100% { transform: translate(-50%, 110%) rotate(0deg) scale(.7); opacity:0; }
-        }
-        @media (prefers-reduced-motion: reduce) { .xh-so-tag { animation:none; transform: translate(-50%, -8%); } }
+        .xh-of-tag small { font-size: 10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; opacity:.75; }
+        .xh-of-tag b { font-family: var(--font-display); font-size: 21px; letter-spacing:-.02em; line-height:1.05; color:#7d0f1f; }
+        .xh-of-tag .sw { display:flex; flex-direction:column; align-items:center; gap:2px; animation: xhOfSwing 3.2s ease-in-out infinite; }
+        .xh-of-tag:hover { filter: brightness(1.06); box-shadow: 0 14px 30px rgba(0,0,0,.5), 0 0 36px rgba(255,210,110,.8); }
+        @media (max-width: 767px) { .xh-of-tag { padding: 7px 10px 8px; } .xh-of-tag small { font-size: 8.5px; } .xh-of-tag b { font-size: 14px; } }
+        @keyframes xhOfSwing { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @media (prefers-reduced-motion: reduce) { .xh-of-tag { transition:none; } .xh-of-tag .sw { animation:none; } }
       `}</style>
-      <span key={k} className="xh-so-tag">
-        <small>{a}</small>
-        <b>{b}</b>
-      </span>
-    </span>
+      {SACK_OFFERS.map(([a, b], i) => {
+        const [x, y, r] = spots[i];
+        return (
+          <button
+            key={b}
+            type="button"
+            className="xh-of-tag"
+            onClick={onShop}
+            aria-label={`${a}: ${b}`}
+            tabIndex={open ? 0 : -1}
+            style={{
+              opacity: open ? 1 : 0,
+              transform: open ? `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${r}deg)` : undefined,
+              transitionDelay: open ? `${0.25 + i * 0.35}s` : "0s",
+            }}
+          >
+            <span className="sw" style={{ animationDelay: `${i * 0.4}s` }}>
+              <small>{a}</small>
+              <b>{b}</b>
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
