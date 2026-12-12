@@ -6,6 +6,8 @@ import React, {
   useRef,
 } from "react";
 import { couponDiscount as discountForCoupon, lookupCoupon } from "../utils/coupons";
+import { bestOffer } from "../utils/offers";
+import OfferStrip from "./OfferStrip";
 import { createOrGetShopifyCheckoutUrl } from "../utils/shopifyCart";
 import { isShiprocketCheckoutOn, startShiprocketCheckout, warmShiprocketCheckout } from "../utils/shiprocketCheckout";
 import { auth } from "../lib/firebase";
@@ -355,7 +357,10 @@ export default function CartDrawer({
     subtotal >= FREE_SHIPPING_THRESHOLD && items.length > 0;
   const shippingCost =
     items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : 100;
-  const finalTotal = Math.max(0, subtotal - couponDiscount + shippingCost);
+  // Christmas offers don't add to a coupon: whichever saves more applies
+  const offer = useMemo(() => bestOffer(items), [items]);
+  const offerWins = offer.amount > couponDiscount;
+  const finalTotal = Math.max(0, subtotal - (offerWins ? offer.amount : couponDiscount) + shippingCost);
 
   const handleQuantityChange = useCallback(
     (item: CartItem, delta: number) => {
@@ -1266,6 +1271,9 @@ export default function CartDrawer({
                 </p>
               )}
             </div>{" "}
+            {items.length > 0 && (
+              <OfferStrip lines={items} offer={offer} applied={offerWins} onAdd={onAddToCart ? (i) => onAddToCart(i) : undefined} />
+            )}
             {/* Order Summary Rows */}
             <div className="space-y-1 md:space-y-1.5 pt-0.5 md:pt-1">
               {" "}
@@ -1293,7 +1301,13 @@ export default function CartDrawer({
                   ₹{(subtotal || 0).toLocaleString()}
                 </span>{" "}
               </div>{" "}
-              {couponDiscount > 0 && (
+              {offerWins && (
+                <div className="flex justify-between items-baseline" style={{ color: "#6b1422", fontWeight: 600, fontSize: "12px" }}>
+                  <span>Christmas offer</span>
+                  <span>-₹{offer.amount.toLocaleString("en-IN")}</span>
+                </div>
+              )}
+              {couponDiscount > 0 && !offerWins && (
                 <div className="flex justify-between items-baseline">
                   {" "}
                   <span

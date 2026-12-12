@@ -8,6 +8,7 @@ import HeroRing from "./editorial/home/HeroRing";
 // import Hero from "./components/Hero";
 import HoverHero from "./editorial/home/HoverHero";
 import ChristmasHero from "./editorial/home/ChristmasHero";
+import OfferSlider from "./components/OfferSlider";
 import ChristmasFx from "./components/ChristmasFx";
 import { isChristmasSeason } from "./config/season";
 
@@ -831,6 +832,7 @@ export default function App() {
                 onSelectProduct={handleOpenProductModal}
               />
             )}
+            <OfferSlider onShop={() => handleNavigate("perfumes", { size: 50 })} />
             <WatchAndBuy
               onAddToCart={handleAddToCart}
               onOpenCart={() => handleNavigate("cart")}

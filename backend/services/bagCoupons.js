@@ -1,5 +1,6 @@
 const logger = require('../utils/logger');
 const partners = require('./partners');
+const offers = require('./offers');
 
 /**
  * The website's bag coupons, so the discount a customer sees in the bag is
@@ -22,6 +23,7 @@ const RULES = {
 const CATALOG_URL = process.env.SR_CATALOG_URL || 'https://sentirebypc.com/api/sr/seller/products';
 const CATALOG_TTL = 10 * 60 * 1000;
 let prices = null; // variant id -> price
+let metas = null; // variant id -> { handle, title, price }
 let pricesAt = 0;
 
 async function variantPrices() {
@@ -29,11 +31,16 @@ async function variantPrices() {
   const res = await fetch(CATALOG_URL);
   const data = await res.json();
   const map = new Map();
+  const meta = new Map();
   for (const p of data?.data?.products || []) {
-    for (const v of p.variants || []) map.set(String(v.id), Number(v.price));
+    for (const v of p.variants || []) {
+      map.set(String(v.id), Number(v.price));
+      meta.set(String(v.id), { handle: p.handle, title: String(v.title || ''), price: Number(v.price) });
+    }
   }
   if (!map.size) throw new Error('Catalog has no prices');
   prices = map;
+  metas = meta;
   pricesAt = Date.now();
   return prices;
 }
@@ -59,7 +66,8 @@ async function bagDiscount(code, lines, bundles = []) {
   const entered = String(code || '').trim().toUpperCase();
   // the bag's code: a site code, or an influencer partner's code
   const enteredRule = entered ? RULES[entered] || (await partners.partnerRule(entered)) : null;
-  if (!enteredRule && !bundles.length) return null;
+  const offerSeason = offers.inSeason();
+  if (!enteredRule && !bundles.length && !offerSeason) return null;
   try {
     const map = await variantPrices();
     let subtotal = 0;
@@ -87,7 +95,23 @@ async function bagDiscount(code, lines, bundles = []) {
       const amount = Math.min(rule.off, base);
       if (!best || amount > best.amount) best = { coupon_code: c, amount };
     }
-    const amount = bundleOff + (best ? best.amount : 0);
+    let amount = bundleOff + (best ? best.amount : 0);
+
+    // Christmas offers on the bottles outside a bundle; they don't add to a
+    // coupon, so the customer gets whichever saves more (as in the bag)
+    if (offerSeason) {
+      const bundled = new Map();
+      for (const b of bundles) bundled.set(String(b.variant_id), (bundled.get(String(b.variant_id)) || 0) + b.quantity);
+      const loose = lines
+        .map((l) => ({ variant_id: l.variant_id, quantity: l.quantity - (bundled.get(String(l.variant_id)) || 0) }))
+        .filter((l) => l.quantity > 0);
+      const offerOff = Math.min(offers.bestOffer(loose, metas), subtotal);
+      if (offerOff > (best ? best.amount : 0)) {
+        amount = bundleOff + offerOff;
+        if (!amount) return null;
+        return { coupon_code: bundleOff ? 'XMAS+BUNDLE' : 'XMAS-OFFER', amount: Math.min(amount, subtotal) };
+      }
+    }
     if (!amount) return null;
     const label = best ? (bundleOff ? `${best.coupon_code}+BUNDLE` : best.coupon_code) : 'BUNDLE';
     return { coupon_code: label, amount };

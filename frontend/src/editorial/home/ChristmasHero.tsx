@@ -574,6 +574,7 @@ export default function ChristmasHero({
           <div ref={sackFall} className="xh-sack-fall">
             <img src="/xmas/sack.webp" alt="" style={{ opacity: phase === "open" ? 0 : 1 }} />
             <img src="/xmas/sack-open.webp" alt="" style={{ opacity: phase === "open" ? 1 : 0 }} />
+            {phase === "open" && <SackOffers />}
           </div>
         </div>
         {!phone && (
@@ -615,5 +616,48 @@ export default function ChristmasHero({
 
       <canvas ref={snow} className="xh-snow" aria-hidden />
     </section>
+  );
+}
+
+/** Christmas offers popping out of the open sack, one after another. */
+const SACK_OFFERS = [
+  ["Any 3 × 50 ml", "₹2,999"],
+  ["Any 2 × 50 ml", "₹2,199"],
+  ["Buy 2 luxe 50 ml", "Discovery Set free"],
+  ["With every 50 ml", "10 ml free"],
+];
+function SackOffers() {
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setK((x) => (x + 1) % SACK_OFFERS.length), 2800);
+    return () => window.clearInterval(t);
+  }, []);
+  const [a, b] = SACK_OFFERS[k];
+  return (
+    <span className="xh-so" aria-hidden>
+      <style>{`
+        .xh-so { position:absolute; left:50%; bottom:79%; width:200%; height:120%; transform:translateX(-50%); overflow:hidden; pointer-events:none; }
+        .xh-so-tag { position:absolute; left:50%; bottom:0; display:flex; flex-direction:column; align-items:center; gap:1px; white-space:nowrap;
+          padding: 8px 14px 9px; border-radius: 10px; color:#1a1206; text-align:center;
+          background: linear-gradient(160deg, #fff6cf, #f1cf74 55%, #c99a3c); border:1px solid #fff2b8;
+          box-shadow: 0 10px 24px rgba(0,0,0,.45), 0 0 26px rgba(255,200,90,.55);
+          animation: xhSo 2.8s cubic-bezier(.2,.9,.25,1) both; }
+        .xh-so-tag::before { content:''; position:absolute; top:-7px; left:50%; width:10px; height:10px; transform:translateX(-50%);
+          border-radius:50%; border:2px solid #7d0f1f; background:#fff6cf; }
+        .xh-so-tag small { font-size: clamp(9px, .8vw, 11px); letter-spacing:.1em; text-transform:uppercase; font-weight:700; opacity:.75; }
+        .xh-so-tag b { font-family: var(--font-display); font-size: clamp(14px, 1.35vw, 20px); letter-spacing:-.02em; line-height:1.05; color:#7d0f1f; }
+        @keyframes xhSo {
+          0% { transform: translate(-50%, 110%) rotate(0deg) scale(.7); opacity:0; }
+          18% { transform: translate(-50%, -14%) rotate(-4deg) scale(1.04); opacity:1; }
+          26%, 78% { transform: translate(-50%, -8%) rotate(3deg) scale(1); opacity:1; }
+          100% { transform: translate(-50%, 110%) rotate(0deg) scale(.7); opacity:0; }
+        }
+        @media (prefers-reduced-motion: reduce) { .xh-so-tag { animation:none; transform: translate(-50%, -8%); } }
+      `}</style>
+      <span key={k} className="xh-so-tag">
+        <small>{a}</small>
+        <b>{b}</b>
+      </span>
+    </span>
   );
 }
