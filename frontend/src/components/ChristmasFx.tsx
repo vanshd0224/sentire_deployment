@@ -18,7 +18,7 @@ export default function ChristmasFx() {
     if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = 1; // soft dots: full resolution buys nothing but cost
     let w = 0, h = 0, raf = 0;
     const flakes: { x: number; y: number; r: number; s: number; d: number; a: number }[] = [];
     const size = () => {
@@ -27,7 +27,7 @@ export default function ChristmasFx() {
       c.width = w * dpr;
       c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = w < 768 ? 22 : 40;
+      const n = w < 768 ? 14 : 32;
       flakes.length = 0;
       for (let i = 0; i < n; i++) {
         flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 1.9, s: 14 + Math.random() * 26, d: Math.random() * 6, a: 0.25 + Math.random() * 0.4 });
@@ -38,7 +38,8 @@ export default function ChristmasFx() {
     let last = performance.now();
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      if (document.hidden || now - last < 32) return; // ~30 fps is plenty for snow
+      const dt = Math.min(0.08, (now - last) / 1000);
       last = now;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {

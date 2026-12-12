@@ -117,7 +117,7 @@ const CSS = `
 .os-copy p { margin:0 0 20px; font-size: clamp(13px, 1.15vw, 16px); line-height:1.5; color: rgba(255,255,255,.85); max-width: 40ch; }
 .os-cta { display:inline-flex; align-items:center; gap:10px; padding: 14px 24px; border-radius:999px; border:0; cursor:pointer;
   font-size: 13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#1a1206;
-  background: linear-gradient(90deg, #c9a24a, #f5d68a 50%, #c9a24a); background-size:200% 100%; animation: osShine 3.5s linear infinite;
+  background: linear-gradient(90deg, #c9a24a, #f5d68a 50%, #c9a24a); background-size:200% 100%;
   box-shadow: 0 10px 28px rgba(0,0,0,.35); transition: transform .2s; }
 .os-cta:hover { transform: translateY(-2px); }
 .os-cta span { transition: transform .2s; } .os-cta:hover span { transform: translateX(4px); }
@@ -138,6 +138,7 @@ const CSS = `
 @keyframes osZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
 @keyframes osUp { to { opacity:1; transform:none; } }
 @keyframes osShine { to { background-position: -200% 0; } }
+.os-slide.on .os-cta { animation: osShine 3.5s linear infinite; }
 @keyframes osBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes osSwing { 0%,100% { transform: rotate(12deg); } 50% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .os * { animation: none !important; } .os-copy > * { opacity:1; transform:none; } }

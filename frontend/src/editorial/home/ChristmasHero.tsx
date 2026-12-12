@@ -334,7 +334,7 @@ export default function ChristmasHero({
     const ctx = c.getContext("2d");
     if (!ctx) return;
     let w = 0, h = 0, raf = 0, on = true;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = 1;
     const flakes: { x: number; y: number; r: number; s: number; d: number }[] = [];
     const size = () => {
       w = sec.clientWidth;
@@ -342,7 +342,7 @@ export default function ChristmasHero({
       c.width = w * dpr;
       c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = w < 768 ? 45 : 90;
+      const n = w < 768 ? 30 : 70;
       flakes.length = 0;
       for (let i = 0; i < n; i++) {
         flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 2.2, s: 18 + Math.random() * 40, d: Math.random() * 6 });
@@ -354,9 +354,9 @@ export default function ChristmasHero({
     let last = performance.now();
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      if (!on || document.hidden || now - last < 32) return;
+      const dt = Math.min(0.08, (now - last) / 1000);
       last = now;
-      if (!on) return;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "rgba(255,255,255,0.85)";
       for (const f of flakes) {
@@ -433,8 +433,7 @@ export default function ChristmasHero({
         .xh-logo i { font-style:normal; display:inline-block; width:.42em; height:.42em; margin: 0 .3em .06em 0; border-radius:50%;
           background:#ff3b3b; box-shadow: 0 0 0 .08em rgba(255,59,59,.25), 0 0 .35em #ff3b3b; animation: xhLive 1.2s ease-in-out infinite; }
         @keyframes xhLive { 50% { opacity:.35; transform: scale(.8); } }
-        .xh-word.is-written { animation: xhGlow 3.5s ease-in-out infinite; }
-        @keyframes xhGlow { 0%,100% { filter: drop-shadow(0 0 12px rgba(255,214,120,.4)); } 50% { filter: drop-shadow(0 0 24px rgba(255,214,120,.75)); } }
+        .xh-word.is-written { filter: drop-shadow(0 0 16px rgba(255,214,120,.55)); }
 
         .xh-copy h1 { font-family: var(--font-display); letter-spacing: -0.03em; color:#fbf6ec; }
         .xh-copy h1 .l1 { display:block; font-weight: 700; }

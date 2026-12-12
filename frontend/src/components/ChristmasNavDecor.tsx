@@ -54,7 +54,7 @@ export default function ChristmasNavDecor({
           border-radius:50% 50% 50% 50% / 60% 60% 42% 42%;
           animation: xmasTwinkle 2.4s ease-in-out infinite; }
         .xmas-bulb::before { content:''; position:absolute; left:1.5px; top:-3px; width:4px; height:4px; border-radius:1px; background:#3b3b3b; }
-        @keyframes xmasTwinkle { 0%,100% { opacity:1; filter:brightness(1.15); } 50% { opacity:.45; filter:brightness(.8); } }
+        @keyframes xmasTwinkle { 0%,100% { opacity:1; } 50% { opacity:.45; } }
 
         .xmas-notch { position:absolute; top:calc(100% - 1px); left:50%; transform:translateX(-50%);
           z-index:2; display:block; border:0; padding:0; background:none; cursor:pointer;
