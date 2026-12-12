@@ -23,6 +23,11 @@ import {
   viewportOnce,
   useMotionBudget,
 } from "../editorial/motion";
+import { isChristmasSeason } from "../config/season";
+
+// Santa sits in the phone bar at Christmas and rises above it; keep the
+// sticky bag bar clear of him
+const XMAS = isChristmasSeason();
 
 interface DiscoverySetPageProps {
   onBackToHome?: () => void;
@@ -488,7 +493,7 @@ export default function DiscoverySetPage({
             animate={{ y: 0 }}
             exit={{ y: 90 }}
             transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-            className="fixed inset-x-0 bottom-[62px] z-40 border-t border-white/10 bg-[#141312] text-paper lg:bottom-0"
+            className={`fixed inset-x-0 ${XMAS ? "bottom-[100px]" : "bottom-[62px]"} z-40 border-t border-white/10 bg-[#141312] text-paper lg:bottom-0`}
           >
             <div className="ed-container flex items-center justify-between gap-4 py-3">
               <div className="flex min-w-0 items-center gap-3">

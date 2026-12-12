@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PageName } from "../types/appTypes";
 
 /**
- * The phone's bottom bar for Christmas: a curved bar with a bauble. The tab
- * you are on rises into a red Christmas bauble and the bar dips under it;
- * tap another tab and the bauble and the dip slide across to it. Snow lies
+ * The phone's bottom bar for Christmas: a curved bar with Santa in it. Santa
+ * sits over the tab you are on, the bar dips under him, and a gold badge on
+ * his beard shows the tab; tap another tab and he slides across, leaning the
+ * way he goes. Snow lies
  * along the bar's edge and a string of lights twinkles on it, both parting
  * around the dip. Same buttons as the everyday bar.
  */
@@ -47,6 +48,18 @@ export default function ChristmasDock({
   }, [flash]);
   const active: Tab | null = flash ?? fromPage;
   const idx = active ? TABS.indexOf(active) : -1;
+  const prevIdx = useRef(idx);
+  const [lean, setLean] = useState<"" | "l" | "r">("");
+  useEffect(() => {
+    if (idx < 0 || prevIdx.current < 0 || idx === prevIdx.current) {
+      prevIdx.current = idx;
+      return;
+    }
+    setLean(idx > prevIdx.current ? "r" : "l");
+    prevIdx.current = idx;
+    const id = window.setTimeout(() => setLean(""), 520);
+    return () => clearTimeout(id);
+  }, [idx]);
   const nx = idx >= 0 ? `${(idx + 0.5) * 20}%` : "50%";
 
   const go = (t: Tab) => {
@@ -62,15 +75,23 @@ export default function ChristmasDock({
 
   const label: Record<Tab, string> = { home: "Home", perfumes: "Perfumes", discovery: "Discovery", search: "Search", cart: "Cart" };
   const icon = (t: Tab, inBall: boolean): ReactNode => {
-    if (t === "discovery") return <span className="xd-box">{box}</span>;
-    const props = { viewBox: "0 0 24 24", width: inBall ? 24 : 22, height: inBall ? 24 : 22, fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+    if (t === "discovery") {
+      if (!inBall) return <span className="xd-box">{box}</span>;
+      return (
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+          <path d="M5 4h14v17H5z" />
+          <path d="M5 9h14" />
+        </svg>
+      );
+    }
+    const props = { viewBox: "0 0 24 24", width: inBall ? 13 : 22, height: inBall ? 13 : 22, fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
     if (t === "home")
       return (
         <svg {...props}>
           <path d="M4 10.5V20.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V10.5" />
           <path d="M10 22v-6h4v6" />
           <rect x="15.5" y="4" width="2.6" height="4.5" fill="currentColor" stroke="none" />
-          <path d="M2.2 11.4 12 3.2l9.8 8.2" stroke="#fff" strokeWidth="3" />
+          <path d="M2.2 11.4 12 3.2l9.8 8.2" stroke={inBall ? "currentColor" : "#fff"} strokeWidth={inBall ? 2 : 3} />
         </svg>
       );
     if (t === "perfumes")
@@ -78,7 +99,7 @@ export default function ChristmasDock({
         <svg {...props}>
           <rect x="7" y="10" width="10" height="12" rx="2" />
           <path d="M10 10V8h4v2" />
-          <path d="M8.6 8.2 C9.5 4 13 2.4 16.2 3.6 C17.4 4 18 5 18.2 6.2 L15.6 6.6 C14 5 11.6 5.6 11.6 8.2 Z" fill={inBall ? "#fff" : "#d62839"} stroke="none" />
+          <path d="M8.6 8.2 C9.5 4 13 2.4 16.2 3.6 C17.4 4 18 5 18.2 6.2 L15.6 6.6 C14 5 11.6 5.6 11.6 8.2 Z" fill={inBall ? "currentColor" : "#d62839"} stroke="none" />
           <circle cx="18.3" cy="6.4" r="1.5" fill="#fff" stroke="none" />
           <rect x="8" y="7.4" width="8" height="2.2" rx="1.1" fill="#fff" stroke="none" />
         </svg>
@@ -96,10 +117,10 @@ export default function ChristmasDock({
         <svg {...props}>
           <rect x="4" y="10" width="16" height="11" rx="1.5" />
           <rect x="3" y="7" width="18" height="3.5" rx="1" />
-          <path d="M12 7v14" stroke={inBall ? "#fff" : "#d62839"} strokeWidth="2" />
-          <path d="M12 7c-1.5-3.5-5.5-3.5-5-.5C7.3 8 10 7.5 12 7Zm0 0c1.5-3.5 5.5-3.5 5-.5C16.7 8 14 7.5 12 7Z" stroke={inBall ? "#fff" : "#d62839"} strokeWidth="1.5" />
+          <path d="M12 7v14" stroke={inBall ? "currentColor" : "#d62839"} strokeWidth="2" />
+          <path d="M12 7c-1.5-3.5-5.5-3.5-5-.5C7.3 8 10 7.5 12 7Zm0 0c1.5-3.5 5.5-3.5 5-.5C16.7 8 14 7.5 12 7Z" stroke={inBall ? "currentColor" : "#d62839"} strokeWidth="1.5" />
         </svg>
-        {cartCount > 0 && <span className="xd-badge">{cartCount > 9 ? "9+" : cartCount}</span>}
+        {cartCount > 0 && !inBall && <span className="xd-badge">{cartCount > 9 ? "9+" : cartCount}</span>}
       </span>
     );
   };
@@ -137,20 +158,23 @@ export default function ChristmasDock({
           background: radial-gradient(circle at 35% 30%, #ff6b7d, #c8102e 60%, #8e0a1f); color:#fff; font-size:9px; font-weight:700;
           display:flex; align-items:center; justify-content:center; box-shadow: 0 2px 6px rgba(0,0,0,.35); border:1px solid #f3cf73; }
 
-        /* the bauble */
-        .xd-ball { position:absolute; left: var(--nx); top:-37px; width:54px; height:54px; transform: translateX(-50%); z-index:3;
+        /* Santa */
+        .xd-ball { position:absolute; left: var(--nx); top:-38px; width:56px; height:56px; transform: translateX(-50%); z-index:3;
           pointer-events:none; transition: opacity .3s ease; }
         .xd-ball.is-off { opacity:0; }
-        .xd-ball .cap { position:absolute; left:50%; top:-7px; width:14px; height:9px; transform:translateX(-50%); border-radius:2px 2px 3px 3px;
-          background: linear-gradient(180deg, #f6d98b, #b57f22); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
-        .xd-ball .cap::before { content:''; position:absolute; left:50%; top:-6px; width:7px; height:7px; margin-left:-3.5px; border:1.5px solid #d9b45a; border-radius:50%; }
-        .xd-ball .orb { position:absolute; inset:0; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff;
-          background: radial-gradient(circle at 34% 28%, #ffd0d6 0 6%, #ff5a6e 18%, #d4182f 45%, #93091f 80%, #6a0615 100%);
-          box-shadow: inset -6px -8px 14px rgba(60,0,10,.45), 0 8px 18px rgba(0,0,0,.4), 0 0 18px rgba(214,24,47,.45);
-          animation: xdBob 3s ease-in-out infinite; perspective: 140px; overflow:hidden; }
-        .xd-ball .orb::after { content:''; position:absolute; left:18%; top:12%; width:26%; height:16%; border-radius:50%; background: rgba(255,255,255,.55); filter: blur(1px); transform: rotate(-30deg); }
-        @keyframes xdBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-        .xd-ball .pop { display:flex; animation: xdPop .45s cubic-bezier(.3,1.6,.5,1); }
+        .xd-ball .orb { position:absolute; inset:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
+          background: radial-gradient(circle at 50% 35%, #233a6b 0%, #10204a 60%, #0a1533 100%);
+          border: 1.5px solid #d9b45a; box-shadow: 0 8px 18px rgba(0,0,0,.4), 0 0 18px rgba(217,180,90,.4);
+          animation: xdBob 3s ease-in-out infinite; transition: transform .45s cubic-bezier(.3,1.35,.45,1); }
+        .xd-ball.lean-r .orb { animation:none; transform: rotate(14deg); }
+        .xd-ball.lean-l .orb { animation:none; transform: rotate(-14deg); }
+        @keyframes xdBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+        .xd-santa { width:94%; height:94%; margin-top:-8%; overflow:visible; }
+        .xd-santa .eyes { transform-origin: 32px 38.5px; animation: xdBlink 4.5s ease-in-out infinite; }
+        @keyframes xdBlink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+        .xd-tab { position:absolute; right:-5px; bottom:-4px; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+          background: linear-gradient(180deg, #f6d98b, #d9a944); color:#2a1606; border:1.5px solid #0c1b40; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+        .xd-tab .pop { display:flex; animation: xdPop .45s cubic-bezier(.3,1.6,.5,1); }
         @keyframes xdPop { from { transform: scale(.3); opacity:0; } to { transform:none; opacity:1; } }
 
         .xd .xd-box { display:flex; align-items:center; justify-content:center; width:24px; height:30px; perspective:140px; }
@@ -161,7 +185,7 @@ export default function ChristmasDock({
 
         @media (prefers-reduced-motion: reduce) {
           .xd { transition:none; }
-          .xd-bulbs i, .xd-ball .orb, .xd-ball .pop, .xd .snav-disc-box { animation:none !important; }
+          .xd-bulbs i, .xd-ball .orb, .xd-tab .pop, .xd-santa .eyes, .xd .snav-disc-box { animation:none !important; }
         }
       `}</style>
 
@@ -194,17 +218,43 @@ export default function ChristmasDock({
             return <i key={i} style={{ background: c, boxShadow: `0 0 6px ${c}`, animationDelay: `${(i * 0.37) % 2.2}s` }} />;
           })}
         </span>
-        <span className={`xd-ball${active ? "" : " is-off"}`} aria-hidden>
-          <span className="cap" />
+        <span className={`xd-ball${active ? "" : " is-off"}${lean ? ` lean-${lean}` : ""}`} aria-hidden>
           <span className="orb">
-            {active && (
+            <SantaFace />
+          </span>
+          {active && (
+            <span className="xd-tab">
               <span className="pop" key={active}>
                 {icon(active, true)}
               </span>
-            )}
-          </span>
+            </span>
+          )}
         </span>
       </div>
     </>
+  );
+}
+
+function SantaFace() {
+  return (
+    <svg className="xd-santa" viewBox="0 0 64 64" aria-hidden>
+      <path d="M13 30 C15 15 27 6 41 8 C50 9 55 16 56 25 C52 20 47 19 43 21 C38 24 44 28 48 30 Z" fill="#d0142c" />
+      <path d="M43 21 C47 19 52 20 56 25 L54.5 26 C51 22 47 21.5 44 23 Z" fill="#8e0a1f" opacity=".55" />
+      <circle cx="32" cy="39" r="13" fill="#f7cfae" />
+      <path d="M17 38 C17 52 24 60 32 60 C40 60 47 52 47 38 C44 44 39 47 32 47 C25 47 20 44 17 38 Z" fill="#fff" />
+      <rect x="11" y="25" width="40" height="9.5" rx="4.75" fill="#fff" />
+      <circle cx="56" cy="25.5" r="5" fill="#fff" />
+      <g className="eyes">
+        <circle cx="27" cy="38.5" r="1.9" fill="#2b1b17" />
+        <circle cx="37" cy="38.5" r="1.9" fill="#2b1b17" />
+        <circle cx="27.6" cy="37.9" r=".6" fill="#fff" />
+        <circle cx="37.6" cy="37.9" r=".6" fill="#fff" />
+      </g>
+      <circle cx="22.8" cy="42.5" r="2.6" fill="#f08b8b" opacity=".6" />
+      <circle cx="41.2" cy="42.5" r="2.6" fill="#f08b8b" opacity=".6" />
+      <path d="M32 46 C29 43 24 43 22 46.2 C25 48.8 29 48.8 32 47.2 C35 48.8 39 48.8 42 46.2 C40 43 35 43 32 46 Z" fill="#fff" stroke="#dcdcdc" strokeWidth=".6" />
+      <circle cx="32" cy="43.2" r="2.5" fill="#e9877a" />
+      <path d="M29.4 50.6 Q32 52.6 34.6 50.6" stroke="#c4554c" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+    </svg>
   );
 }
