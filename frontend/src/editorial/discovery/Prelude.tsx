@@ -109,7 +109,7 @@ export default function Prelude({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.4, ease: EASE_OUT_EXPO }}
       >
-        <BoxStage scrollTurn={turn} onSelectVial={onSelectVial} />
+        <BoxStage scrollTurn={turn} onSelectVial={onSelectVial} restVials={XMAS} />
         {XMAS && <SnowGlobe />}
       </motion.div>
 

@@ -7,6 +7,7 @@ import {
 } from "framer-motion";
 import { DISCOVERY_FRAGRANCES, displayName } from "./data";
 import { usePrefersReducedMotion } from "../motion";
+import { vialSvg } from "./ChristmasDiscoveryHero";
 
 /**
  * The Discovery Set case as a real object: a CSS 3D box textured with the
@@ -31,6 +32,8 @@ type Props = {
   /** 0 → 1 as the hero scrolls away; adds up to half a turn. */
   scrollTurn?: MotionValue<number>;
   onSelectVial?: (index: number) => void;
+  /** Christmas: the vials stand on the floor round the case instead of orbiting it. */
+  restVials?: boolean;
 };
 
 const deg = (d: number) => (d * Math.PI) / 180;
@@ -39,7 +42,7 @@ const sweep = (fn: (angle: number) => Keyframe) =>
     fn(START + (360 * k) / SAMPLES),
   );
 
-export default function BoxStage({ scrollTurn, onSelectVial }: Props) {
+export default function BoxStage({ scrollTurn, onSelectVial, restVials = false }: Props) {
   const reduced = usePrefersReducedMotion();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -291,6 +294,15 @@ export default function BoxStage({ scrollTurn, onSelectVial }: Props) {
         tilt.set(-13);
       }}
     >
+      {restVials && (
+        <FloorVials
+          floorY={(BOX.h / 2) * scale * 0.92}
+          boxW={BOX.w * scale}
+          vialH={Math.max(52, BOX.h * scale * 0.36)}
+          onSelectVial={onSelectVial}
+          still={reduced}
+        />
+      )}
       {/* Floor shadow; its width follows the box via the shared clock */}
       <div
         className="absolute left-1/2 top-1/2"
@@ -360,6 +372,8 @@ export default function BoxStage({ scrollTurn, onSelectVial }: Props) {
           />
         </div>
 
+        {!restVials && (
+          <>
         {/* The six vials, orbiting and always facing you */}
         <div
           ref={ringRef}
@@ -407,7 +421,79 @@ export default function BoxStage({ scrollTurn, onSelectVial }: Props) {
             </div>
           ))}
         </div>
+          </>
+        )}
       </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Christmas: the six vials drop in one by one and land standing on the floor,
+ * three each side of the case, then stay put. Tap one to read it.
+ */
+function FloorVials({
+  floorY,
+  boxW,
+  vialH,
+  onSelectVial,
+  still,
+}: {
+  floorY: number;
+  boxW: number;
+  vialH: number;
+  onSelectVial?: (index: number) => void;
+  still: boolean;
+}) {
+  const vialW = (vialH * 24) / 110;
+  const gap = Math.max(vialW * 1.9, 34);
+  const names = (n: string) => n.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  return (
+    <div className="pointer-events-none absolute left-1/2 top-1/2 z-[3]" style={{ transform: `translateY(${floorY}px)` }}>
+      <style>{`
+        .fv { position:absolute; bottom:0; pointer-events:auto; background:none; border:0; padding:0; cursor:pointer;
+          transform-origin: 50% 100%; animation: fvDrop .9s cubic-bezier(.45,0,.55,1) both; }
+        .fv svg { display:block; width:100%; height:100%; filter: drop-shadow(0 6px 6px rgba(0,0,0,.28)); }
+        .fv::after { content:''; position:absolute; left:-30%; right:-30%; bottom:-4px; height:8px; border-radius:50%;
+          background: radial-gradient(closest-side, rgba(0,0,0,.28), transparent); z-index:-1; }
+        .fv:hover { transform: translateY(-4px); transition: transform .2s ease; }
+        .fv span.n { position:absolute; left:50%; top:calc(100% + 8px); transform:translateX(-50%); white-space:nowrap;
+          font-family: var(--font-mono); font-size: 10px; letter-spacing:.04em; text-transform:uppercase; color: rgba(22,22,22,.6); }
+        @keyframes fvDrop {
+          0% { transform: translateY(-140%) ; opacity:0; }
+          10% { opacity:1; }
+          62% { transform: translateY(0) scale(1.06,.92); }
+          78% { transform: translateY(-9%) scale(.98,1.03); }
+          100% { transform: none; }
+        }
+        @media (max-width: 640px) { .fv span.n { font-size: 9px; } }
+      `}</style>
+      {DISCOVERY_FRAGRANCES.slice(0, 6).map((f, i) => {
+        const side = i < 3 ? -1 : 1;
+        const k = i < 3 ? 2 - i : i - 3; // nearest the case first
+        const x = side * (boxW / 2 + gap * 0.9 + k * gap) - vialW / 2;
+        const lift = k % 2 ? 6 : 0; // a slightly staggered line, not a ruler
+        return (
+          <button
+            key={f.id}
+            type="button"
+            className="fv"
+            onClick={() => onSelectVial?.(i)}
+            aria-label={`Read about ${names(f.name)}`}
+            style={{
+              left: x,
+              bottom: lift,
+              width: vialW,
+              height: vialH,
+              animationDelay: still ? "0s" : `${0.5 + i * 0.16}s`,
+              animationDuration: still ? "0s" : undefined,
+            }}
+          >
+            <span style={{ display: "block", width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: vialSvg(names(f.name), f.colorHex) }} />
+            <span className="n">{names(f.name)}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

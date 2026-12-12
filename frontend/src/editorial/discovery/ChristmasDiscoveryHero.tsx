@@ -509,7 +509,7 @@ export default function ChristmasDiscoveryHero({
 }
 
 /** A SENTIRE travel vial: black ribbed cap, lilac label, the liquid in its colour. */
-function vialSvg(name: string, colour: string) {
+export function vialSvg(name: string, colour: string) {
   const safe = name.replace(/[<>&"]/g, "");
   return `<svg viewBox="0 0 24 110" aria-hidden="true">
     <path d="M12 1 C7 1 7 9 12 9 C17 9 17 1 12 1" fill="none" stroke="#d9b45a" stroke-width="1.4"/>
