@@ -11,10 +11,13 @@ export default function FreeDiscoveryOffer({
   onAddToCart,
   onOpenCart,
   onDiscovery,
+  asSlide = false,
 }: {
   onAddToCart?: (item: any, size?: number, price?: number) => void;
   onOpenCart?: () => void;
   onDiscovery?: () => void;
+  /** set as the first slide of the offers slider */
+  asSlide?: boolean;
 }) {
   const luxe = ALL_PERFUMES.filter((p) => (p.prices?.[50] ?? 0) >= HIGH_MIN);
   const [picked, setPicked] = useState<string[]>([]);
@@ -29,7 +32,7 @@ export default function FreeDiscoveryOffer({
   const n = picked.length;
 
   return (
-    <section className="fdo" aria-label="Buy 2, get the Discovery Set free">
+    <section className={`fdo${asSlide ? " fdo-slide" : ""}`} aria-label="Buy 2, get the Discovery Set free">
       <style>{CSS}</style>
       <div className="fdo-in">
         <div className="fdo-copy">
@@ -163,4 +166,31 @@ const CSS = `
 @keyframes fdoFloat { 50% { transform: translateY(-8px); } }
 @keyframes fdoStamp { 0%,100% { transform: rotate(14deg) scale(1); } 50% { transform: rotate(8deg) scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { .fdo * { animation:none !important; } }
+
+/* as a slide: fills the slider, picks under the words, the gift on the right */
+.fdo-slide { position:absolute; inset:0; padding: 0; display:flex; align-items:center; }
+.fdo-slide .fdo-in { width:100%; grid-template-columns: 1.15fr .85fr; grid-template-areas: "copy visual" "pick visual"; gap: 16px 32px; }
+.fdo-slide h2 { font-size: clamp(32px, 3.6vw, 58px); margin: 10px 0 8px; }
+.fdo-slide .fdo-eq { margin-top:12px; }
+.fdo-slide .fdo-progress { margin-top:10px; }
+.fdo-slide .fdo-pick { grid-template-columns: 1fr 1fr; gap:8px; }
+.fdo-slide .fdo-pick li { padding:7px 8px; }
+.fdo-slide .fdo-pick img { width:40px; height:40px; }
+.fdo-slide .fdo-visual { width: min(330px, 30vw); }
+@media (max-width: 860px) {
+  .fdo-slide { align-items:flex-start; padding-top: 72px; }
+  .fdo-slide .fdo-in { box-sizing:border-box; max-width:100%; padding: 0 16px; grid-template-columns: minmax(0,1fr); grid-template-areas: "copy" "pick" "visual"; gap: 12px; }
+  .fdo-slide .fdo-visual { width: 150px; height: 150px; aspect-ratio:auto; align-self:start; }
+  .fdo-slide .fdo-pick img { display:none; }
+  .fdo-slide .fdo-visual .stamp { width:64px; height:64px; font-size:16px; right:-14px; }
+  .fdo-slide .fdo-visual .stamp small { font-size:7px; }
+  .fdo-slide .fdo-kick { font-size:10px; }
+  .fdo-slide h2 { font-size: 30px; }
+  .fdo-slide p { font-size:13px; }
+  .fdo-slide .fdo-eq { font-size:12px; gap:5px; flex-wrap:wrap; } .fdo-slide .fdo-eq span { padding:4px 8px; }
+  .fdo-slide .fdo-link { display:none; }
+  .fdo-slide .fdo-pick { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .fdo-slide .fdo-pick li { flex-wrap:nowrap; min-width:0; } .fdo-slide .fdo-pick button { width:auto; padding:6px 10px; }
+  .fdo-slide .fdo-pick b { font-size:12.5px; } .fdo-slide .fdo-pick span { font-size:11px; } .fdo-slide .fdo-pick s { display:none; }
+}
 `;

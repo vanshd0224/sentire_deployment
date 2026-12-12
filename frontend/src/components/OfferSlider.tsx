@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OFFER_POSTERS, OFFERS_ON } from "../utils/offers";
 
 /**
@@ -6,17 +6,18 @@ import { OFFER_POSTERS, OFFERS_ON } from "../utils/offers";
  * Photos from /xmas/offers; the words are set here so prices stay exact.
  * Swipe or tap the dots; it pauses while you hover or touch it.
  */
-export default function OfferSlider({ onShop }: { onShop?: (offerId: string) => void }) {
+export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: string) => void; lead?: ReactNode }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const touch = useRef<number | null>(null);
-  const n = OFFER_POSTERS.length;
+  const off = lead ? 1 : 0; // the lead slide comes first
+  const n = OFFER_POSTERS.length + off;
 
   useEffect(() => {
     if (paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setTimeout(() => setI((x) => (x + 1) % n), 5000);
+    const t = window.setTimeout(() => setI((x) => (x + 1) % n), i === 0 && lead ? 8000 : 5000);
     return () => window.clearTimeout(t);
-  }, [i, paused, n]);
+  }, [i, paused, n, lead]);
 
   if (!OFFERS_ON) return null;
   const go = (d: number) => setI((x) => (x + d + n) % n);
@@ -42,7 +43,12 @@ export default function OfferSlider({ onShop }: { onShop?: (offerId: string) => 
       }}
     >
       <style>{CSS}</style>
-      {OFFER_POSTERS.map((p, k) => (
+      {lead && (
+        <article className={`os-slide os-lead ${i === 0 ? "on" : ""}`} aria-hidden={i !== 0}>
+          {lead}
+        </article>
+      )}
+      {OFFER_POSTERS.map((p, j) => { const k = j + off; return (
         <article
           key={p.id}
           className={`os-slide ${k === i ? "on" : ""}`}
@@ -71,10 +77,10 @@ export default function OfferSlider({ onShop }: { onShop?: (offerId: string) => 
             offer
           </span>
         </article>
-      ))}
+      ); })}
       <div className="os-dots">
-        {OFFER_POSTERS.map((p, k) => (
-          <button key={p.id} aria-label={`Offer ${k + 1}`} className={k === i ? "on" : ""} onClick={() => setI(k)}>
+        {Array.from({ length: n }, (_, k) => (
+          <button key={k} aria-label={`Offer ${k + 1}`} className={k === i ? "on" : ""} onClick={() => setI(k)}>
             {k === i && !paused && <i key={i} />}
           </button>
         ))}
@@ -86,16 +92,16 @@ export default function OfferSlider({ onShop }: { onShop?: (offerId: string) => 
 }
 
 const CSS = `
-.os { position:relative; overflow:hidden; width:100%; height: clamp(380px, 40vw, 600px); background:#0b0b0d; isolation:isolate; }
-@media (max-width: 767px) { .os { height: auto; aspect-ratio: 4 / 5.2; } }
+.os { position:relative; overflow:hidden; width:100%; height: clamp(420px, 36vw, 560px); background:#0b0b0d; isolation:isolate; }
+@media (max-width: 767px) { .os { height: 640px; } }
 .os-slide { position:absolute; inset:0; opacity:0; visibility:hidden; transition: opacity .9s ease, visibility 0s .9s; }
 .os-slide.on { opacity:1; visibility:visible; transition: opacity .9s ease; z-index:1; }
-.os-slide img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: right center; transform: scale(1.08); }
-.os-slide.on img { animation: osZoom 6s ease-out both; }
-@media (max-width: 767px) { .os-slide img { object-position: center bottom; } }
+.os-slide > picture img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: right center; transform: scale(1.08); }
+.os-slide.on > picture img { animation: osZoom 6s ease-out both; }
+@media (max-width: 767px) { .os-slide > picture img { object-position: center bottom; } }
 .os-shade { position:absolute; inset:0; background: linear-gradient(90deg, var(--tint) 0%, color-mix(in srgb, var(--tint) 75%, transparent) 30%, transparent 58%); }
 @media (max-width: 767px) { .os-shade { background: linear-gradient(180deg, var(--tint) 0%, color-mix(in srgb, var(--tint) 70%, transparent) 38%, transparent 62%); } }
-.os-copy { position:absolute; left: clamp(20px, 6vw, 96px); top:50%; transform: translateY(-50%); max-width: min(520px, 44vw); color:#fff; }
+.os-copy { position:absolute; left: clamp(20px, 6vw, 96px); top:50%; transform: translateY(-50%); max-width: min(560px, 46vw); color:#fff; }
 @media (max-width: 767px) { .os-copy { left:20px; right:20px; top: 52px; transform:none; max-width:none; } }
 .os-copy > * { opacity:0; transform: translateY(18px); }
 .os-slide.on .os-copy > * { animation: osUp .7s cubic-bezier(.2,.9,.25,1) both; }
@@ -105,8 +111,8 @@ const CSS = `
 .os-kicker { display:inline-block; font-size:11px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color: var(--acc);
   padding: 6px 12px; border:1px solid color-mix(in srgb, var(--acc) 55%, transparent); border-radius:999px; background: rgba(0,0,0,.18); }
 .os-copy h3 { margin: 14px 0 10px; font-family: var(--font-display); line-height:.95; letter-spacing:-.035em; font-weight:800; }
-.os-copy h3 span { display:block; font-size: clamp(40px, 6.2vw, 92px); }
-.os-copy h3 em { display:block; font-style:normal; font-size: clamp(30px, 4.6vw, 70px); color: var(--acc);
+.os-copy h3 span { display:block; font-size: clamp(36px, 4.2vw, 68px); }
+.os-copy h3 em { display:block; font-style:normal; font-size: clamp(28px, 3.3vw, 52px); color: var(--acc);
   text-shadow: 0 2px 24px color-mix(in srgb, var(--acc) 35%, transparent); }
 .os-copy p { margin:0 0 20px; font-size: clamp(13px, 1.15vw, 16px); line-height:1.5; color: rgba(255,255,255,.85); max-width: 40ch; }
 .os-cta { display:inline-flex; align-items:center; gap:10px; padding: 14px 24px; border-radius:999px; border:0; cursor:pointer;

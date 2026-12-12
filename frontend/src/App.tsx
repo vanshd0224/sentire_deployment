@@ -834,11 +834,16 @@ export default function App() {
                 onSelectProduct={handleOpenProductModal}
               />
             )}
-            <OfferSlider onShop={() => handleNavigate("perfumes", { size: 50 })} />
-            <FreeDiscoveryOffer
-              onAddToCart={handleAddToCart}
-              onOpenCart={() => handleNavigate("cart")}
-              onDiscovery={() => handleNavigate("discovery-set")}
+            <OfferSlider
+              onShop={() => handleNavigate("perfumes", { size: 50 })}
+              lead={
+                <FreeDiscoveryOffer
+                  asSlide
+                  onAddToCart={handleAddToCart}
+                  onOpenCart={() => handleNavigate("cart")}
+                  onDiscovery={() => handleNavigate("discovery-set")}
+                />
+              }
             />
             <WatchAndBuy
               onAddToCart={handleAddToCart}
