@@ -76,8 +76,6 @@ export default function FreeDiscoveryOffer({
           <span className="glow" />
           <span className="gift">
             <img className="box" src="/xmas/offers/disc-box.webp" alt="" loading="lazy" />
-            <span className="ribbon v" />
-            <span className="ribbon h" />
           </span>
           <span className="stamp">
             FREE
