@@ -54,7 +54,7 @@ export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: strin
           style={{ ["--tint" as string]: p.tint, ["--acc" as string]: p.accent }}
         >
           <picture>
-            <source media="(max-width: 767px)" srcSet={`/xmas/offers/${p.id}-tall.webp`} />
+            <source media="(max-width: 540px)" srcSet={`/xmas/offers/${p.id}-tall.webp`} />
             <img src={`/xmas/offers/${p.id}-wide.webp`} alt="" loading={k === 0 ? "eager" : "lazy"} />
           </picture>
           <div className="os-shade" />
@@ -91,12 +91,13 @@ export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: strin
 
 const CSS = `
 .os { position:relative; overflow:hidden; width:100%; aspect-ratio: 16 / 9; min-height: 420px; max-height: calc(100svh - 110px); background:#0b0b0d; isolation:isolate; }
-@media (max-width: 767px) { .os { height: 640px; aspect-ratio: auto; } }
+@media (max-width: 767px) { .os { height: 600px; aspect-ratio: auto; max-height: none; } }
+@media (max-width: 540px) { .os { height: auto; aspect-ratio: 9 / 15.4; min-height: 600px; } }
 .os-slide { position:absolute; inset:0; opacity:0; visibility:hidden; transition: opacity .9s ease, visibility 0s .9s; }
 .os-slide.on { opacity:1; visibility:visible; transition: opacity .9s ease; z-index:1; }
 .os-slide > picture img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: right 40%; }
 .os-slide.on > picture img { animation: osZoom 6s ease-out both; }
-@media (max-width: 767px) { .os-slide > picture img { object-position: center bottom; } }
+@media (max-width: 540px) { .os-slide > picture img { object-position: center bottom; } }
 .os-shade { position:absolute; inset:0; background: linear-gradient(90deg, var(--tint) 0%, color-mix(in srgb, var(--tint) 75%, transparent) 30%, transparent 58%); }
 @media (max-width: 767px) { .os-shade { background: linear-gradient(180deg, var(--tint) 0%, color-mix(in srgb, var(--tint) 70%, transparent) 38%, transparent 62%); } }
 .os-copy { position:absolute; left: clamp(20px, 6vw, 96px); top:50%; transform: translateY(-50%); max-width: min(560px, 46vw); color:#fff; }
