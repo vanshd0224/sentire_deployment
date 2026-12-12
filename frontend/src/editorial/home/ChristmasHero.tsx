@@ -425,9 +425,14 @@ export default function ChristmasHero({
 
         .xh-word { position:absolute; left:50%; transform:translateX(-50%); z-index:3; pointer-events:none; aspect-ratio: 795 / 115;
           filter: drop-shadow(0 0 14px rgba(255,214,120,.5)); clip-path: inset(-30% 0 -30% 100%); }
-        .xh-logo { position:absolute; inset:0;
-          background: linear-gradient(180deg, #fff6d8 0%, #f3cf73 48%, #c58f2e 100%);
-          -webkit-mask: url(/xmas/logo-mask.png) center / contain no-repeat; mask: url(/xmas/logo-mask.png) center / contain no-repeat; }
+        .xh-word { container-type: inline-size; }
+        .xh-logo { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:nowrap;
+          font-family: var(--font-display); font-weight: 800; font-size: 12.5cqw; line-height:1.15; letter-spacing: .02em; text-transform: uppercase; }
+        .xh-logo em { font-style:normal; padding: 0 .04em;
+          background: linear-gradient(180deg, #fff6d8 0%, #f3cf73 48%, #c58f2e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .xh-logo i { font-style:normal; display:inline-block; width:.42em; height:.42em; margin: 0 .3em .06em 0; border-radius:50%;
+          background:#ff3b3b; box-shadow: 0 0 0 .08em rgba(255,59,59,.25), 0 0 .35em #ff3b3b; animation: xhLive 1.2s ease-in-out infinite; }
+        @keyframes xhLive { 50% { opacity:.35; transform: scale(.8); } }
         .xh-word.is-written { animation: xhGlow 3.5s ease-in-out infinite; }
         @keyframes xhGlow { 0%,100% { filter: drop-shadow(0 0 12px rgba(255,214,120,.4)); } 50% { filter: drop-shadow(0 0 24px rgba(255,214,120,.75)); } }
 
@@ -500,14 +505,18 @@ export default function ChristmasHero({
       <img src="/xmas/mist.webp" alt="" className="xh-mist" aria-hidden />
       <div className="xh-shade" aria-hidden />
 
-      {/* SENTIRE, written in the sky */}
+      {/* SALE IS LIVE, written in the sky, with the time left */}
       <div
         ref={word}
         className={`xh-word${written ? " is-written" : ""}`}
         style={{ top: phone ? 46 : "8%", width: phone ? "min(84vw, 330px)" : "clamp(420px, 50vw, 740px)" }}
         aria-hidden
       >
-        <span className="xh-logo" />
+        <span className="xh-logo">
+          <i aria-hidden />
+          <em>Sale is live</em>
+        </span>
+        <SaleTimer />
       </div>
 
       <img ref={sleigh} src="/xmas/sleigh.webp" alt="" className="xh-sleigh" decoding="async" aria-hidden />
@@ -537,7 +546,7 @@ export default function ChristmasHero({
       {/* the words, there from the first paint */}
       <div className="xh-copy relative z-[6] mx-auto h-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
         <div
-          className={phone ? "pt-[106px]" : "flex h-full w-[46%] max-w-[560px] flex-col justify-center pt-[13%]"}
+          className={phone ? "pt-[146px]" : "flex h-full w-[46%] max-w-[560px] flex-col justify-center pt-[13%]"}
         >
           <span className="xh-chip">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f4c542" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -579,7 +588,7 @@ const SACK_OFFERS = [
 function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; onShop: () => void }) {
   // where each tag settles, from the sack's mouth (px) and its tilt
   const spots = phone
-    ? [[-78, -150, -5], [78, -150, 5], [-84, -84, -3], [84, -84, 3]]
+    ? [[-80, -118, -5], [80, -118, 5], [-86, -62, -3], [86, -62, 3]]
     : [[-250, -70, -9], [-100, -155, -3], [100, -155, 3], [250, -70, 9]];
   return (
     <div className="xh-of" style={{ top: `${MOUTH * 100}%` }}>
@@ -625,5 +634,52 @@ function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; 
         );
       })}
     </div>
+  );
+}
+
+/** Time left in the Christmas sale (ends 6 Jan, 23:59 India time). */
+function saleEnd(now = new Date()) {
+  const y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+  return Date.UTC(y, 0, 6, 18, 29, 59); // 23:59:59 IST
+}
+function SaleTimer() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const left = Math.max(0, saleEnd() - now);
+  const d = Math.floor(left / 864e5);
+  const h = Math.floor((left / 36e5) % 24);
+  const m = Math.floor((left / 6e4) % 60);
+  const sec = Math.floor((left / 1e3) % 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <span className="xh-timer" role="timer" aria-label={`Sale ends in ${d} days ${h} hours ${m} minutes`}>
+      <style>{`
+        .xh-timer { position:absolute; left:50%; top:calc(100% + 12px); transform:translateX(-50%); display:flex; align-items:center; gap:8px;
+          white-space:nowrap; color:#fbf6ec; font-family: var(--font-sans); }
+        .xh-timer .lbl { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#f5d68a; font-weight:700; margin-right:2px; }
+        .xh-timer .u { display:flex; flex-direction:column; align-items:center; min-width:44px; padding:5px 6px 4px; border-radius:8px;
+          background: rgba(125,15,31,.85); border:1px solid rgba(245,214,138,.55); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+        .xh-timer .u b { font-family: var(--font-display); font-size:20px; line-height:1; font-variant-numeric: tabular-nums; }
+        .xh-timer .u small { font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; opacity:.75; margin-top:2px; }
+        .xh-timer .c { color:#f5d68a; font-weight:800; }
+        @media (max-width: 767px) {
+          .xh-timer { top: calc(100% + 6px); gap:5px; }
+          .xh-timer .lbl { font-size:9px; letter-spacing:.1em; }
+          .xh-timer .u { min-width:34px; padding:3px 4px; border-radius:6px; }
+          .xh-timer .u b { font-size:15px; } .xh-timer .u small { font-size:7px; }
+        }
+      `}</style>
+      <span className="lbl">Ends in</span>
+      <span className="u"><b>{d}</b><small>days</small></span>
+      <span className="c">:</span>
+      <span className="u"><b>{pad(h)}</b><small>hrs</small></span>
+      <span className="c">:</span>
+      <span className="u"><b>{pad(m)}</b><small>min</small></span>
+      <span className="c">:</span>
+      <span className="u"><b>{pad(sec)}</b><small>sec</small></span>
+    </span>
   );
 }
