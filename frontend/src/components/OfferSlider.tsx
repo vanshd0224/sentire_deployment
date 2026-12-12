@@ -15,7 +15,7 @@ export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: strin
 
   useEffect(() => {
     if (paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setTimeout(() => setI((x) => (x + 1) % n), i === 0 && lead ? 8000 : 5000);
+    const t = window.setTimeout(() => setI((x) => (x + 1) % n), i === 0 && lead ? 7000 : 6000);
     return () => window.clearTimeout(t);
   }, [i, paused, n, lead]);
 
@@ -27,8 +27,6 @@ export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: strin
       className="os"
       aria-roledescription="carousel"
       aria-label="Christmas offers"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => {
         touch.current = e.touches[0].clientX;
         setPaused(true);
@@ -81,7 +79,7 @@ export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: strin
       <div className="os-dots">
         {Array.from({ length: n }, (_, k) => (
           <button key={k} aria-label={`Offer ${k + 1}`} className={k === i ? "on" : ""} onClick={() => setI(k)}>
-            {k === i && !paused && <i key={i} />}
+            {k === i && !paused && <i key={i} style={lead && k === 0 ? { animationDuration: "7s" } : undefined} />}
           </button>
         ))}
       </div>
@@ -92,11 +90,11 @@ export default function OfferSlider({ onShop, lead }: { onShop?: (offerId: strin
 }
 
 const CSS = `
-.os { position:relative; overflow:hidden; width:100%; height: clamp(420px, 36vw, 560px); background:#0b0b0d; isolation:isolate; }
-@media (max-width: 767px) { .os { height: 640px; } }
+.os { position:relative; overflow:hidden; width:100%; aspect-ratio: 16 / 9; min-height: 420px; max-height: calc(100svh - 110px); background:#0b0b0d; isolation:isolate; }
+@media (max-width: 767px) { .os { height: 640px; aspect-ratio: auto; } }
 .os-slide { position:absolute; inset:0; opacity:0; visibility:hidden; transition: opacity .9s ease, visibility 0s .9s; }
 .os-slide.on { opacity:1; visibility:visible; transition: opacity .9s ease; z-index:1; }
-.os-slide > picture img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: right center; transform: scale(1.08); }
+.os-slide > picture img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: right 40%; }
 .os-slide.on > picture img { animation: osZoom 6s ease-out both; }
 @media (max-width: 767px) { .os-slide > picture img { object-position: center bottom; } }
 .os-shade { position:absolute; inset:0; background: linear-gradient(90deg, var(--tint) 0%, color-mix(in srgb, var(--tint) 75%, transparent) 30%, transparent 58%); }
@@ -130,12 +128,12 @@ const CSS = `
 .os-dots { position:absolute; z-index:3; left:50%; bottom: 16px; transform:translateX(-50%); display:flex; gap:8px; }
 .os-dots button { position:relative; width: 26px; height: 4px; min-width:0 !important; min-height:0 !important; box-sizing:content-box; border-radius: 4px; border:0; padding:0; cursor:pointer; overflow:hidden; background: rgba(255,255,255,.35); }
 .os-dots button.on { width: 46px; background: rgba(255,255,255,.35); }
-.os-dots i { position:absolute; inset:0; background:#f5d68a; transform-origin:left; animation: osBar 5s linear both; }
+.os-dots i { position:absolute; inset:0; background:#f5d68a; transform-origin:left; animation: osBar 6s linear both; }
 .os-arrow { position:absolute; z-index:3; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.3);
   background: rgba(0,0,0,.25); color:#fff; font-size:24px; line-height:1; cursor:pointer; backdrop-filter: blur(6px); }
 .os-arrow.l { left: 14px; } .os-arrow.r { right: 14px; }
 @media (max-width: 767px) { .os-arrow { display:none; } }
-@keyframes osZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes osZoom { from { transform: scale(1.03); } to { transform: scale(1); } }
 @keyframes osUp { to { opacity:1; transform:none; } }
 @keyframes osShine { to { background-position: -200% 0; } }
 .os-slide.on .os-cta { animation: osShine 3.5s linear infinite; }
