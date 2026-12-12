@@ -1,4 +1,8 @@
 import type { PageName } from "../types/appTypes";
+import ChristmasDock from "./ChristmasDock";
+import { isChristmasSeason } from "../config/season";
+
+const XMAS = isChristmasSeason();
 
 interface MobileBottomNavProps {
   currentPage: PageName;
@@ -23,6 +27,19 @@ export default function MobileBottomNav({
     currentPage === "new-arrivals";
   const isHomeActive = currentPage === "home";
   const isDiscoveryActive = currentPage === "discovery-set";
+
+  if (XMAS) {
+    return (
+      <ChristmasDock
+        currentPage={currentPage}
+        onNavigate={onNavigate}
+        onOpenCart={onOpenCart}
+        onToggleSearch={onToggleSearch}
+        cartCount={cartCount}
+        box={<MiniDiscoveryBox />}
+      />
+    );
+  }
 
   return (
     <>

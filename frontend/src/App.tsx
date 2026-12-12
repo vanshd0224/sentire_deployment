@@ -7,6 +7,10 @@ import HeroRing from "./editorial/home/HeroRing";
 // the previous opening, kept so it can be restored in one line
 // import Hero from "./components/Hero";
 import HoverHero from "./editorial/home/HoverHero";
+import ChristmasHero from "./editorial/home/ChristmasHero";
+import { isChristmasSeason } from "./config/season";
+
+const XMAS_HERO = isChristmasSeason();
 import { ScrollProgress } from "./editorial/home/CursorLabel";
 import RetailerBadges from "./components/RetailerBadges";
 import ShopByCategory from "./components/ShopByCategory";
@@ -813,10 +817,17 @@ export default function App() {
         ) : (
           <main>
             <ScrollProgress />
-            <HoverHero
-              onNavigate={handleNavigate}
-              onSelectProduct={handleOpenProductModal}
-            />
+            {XMAS_HERO ? (
+              <ChristmasHero
+                onNavigate={handleNavigate}
+                onSelectProduct={handleOpenProductModal}
+              />
+            ) : (
+              <HoverHero
+                onNavigate={handleNavigate}
+                onSelectProduct={handleOpenProductModal}
+              />
+            )}
             <WatchAndBuy
               onAddToCart={handleAddToCart}
               onOpenCart={() => handleNavigate("cart")}

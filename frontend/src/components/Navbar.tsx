@@ -572,9 +572,21 @@ export default function Navbar({
                 strokeLinecap="round"
                 className="w-[85%] h-auto"
               >
-                <line x1="1" y1="2" x2="27" y2="2" />
-                <line x1="1" y1="10" x2="27" y2="10" />
-                <line x1="1" y1="18" x2="27" y2="18" />
+                {XMAS
+                  ? [2, 10, 18].map((y) => (
+                      <g key={y}>
+                        <line x1="1" y1={y} x2="27" y2={y} stroke="#cfc8bb" strokeWidth={3.4} />
+                        <line x1="1" y1={y} x2="27" y2={y} stroke="#fff" strokeWidth={2.4} />
+                        <line x1="1" y1={y} x2="27" y2={y} stroke="#c8102e" strokeWidth={2.4} strokeDasharray="3 3" strokeLinecap="butt" />
+                      </g>
+                    ))
+                  : (
+                    <>
+                      <line x1="1" y1="2" x2="27" y2="2" />
+                      <line x1="1" y1="10" x2="27" y2="10" />
+                      <line x1="1" y1="18" x2="27" y2="18" />
+                    </>
+                  )}
               </svg>
             </button>
             {/* Desktop Brand Logo (Shown on left on Desktop) */}
@@ -781,8 +793,19 @@ export default function Navbar({
                 className="h-[18px] w-[18px]"
               >
                 {" "}
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />{" "}
-                <path d="M3 6h18" /> <path d="M16 10a4 4 0 0 1-8 0" />{" "}
+                {XMAS ? (
+                  <>
+                    <rect x="4" y="10" width="16" height="11" rx="1.5" />
+                    <rect x="3" y="7" width="18" height="3.5" rx="1" />
+                    <path d="M12 7v14" stroke="#c8102e" strokeWidth={2} />
+                    <path d="M12 7c-1.5-3.5-5.5-3.5-5-.5C7.3 8 10 7.5 12 7Zm0 0c1.5-3.5 5.5-3.5 5-.5C16.7 8 14 7.5 12 7Z" stroke="#c8102e" strokeWidth={1.5} />
+                  </>
+                ) : (
+                  <>
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" /> <path d="M16 10a4 4 0 0 1-8 0" />
+                  </>
+                )}
               </svg>{" "}
               {cartCount > 0 && (
                 <span className="on-dark absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#161616] text-[9px] max-sm:text-[12px] font-bold text-[#f2f2f0] shadow-md border border-[color:var(--accent)]/40">
