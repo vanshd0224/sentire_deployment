@@ -110,7 +110,7 @@ export default function ChristmasHero({
     // a pool of little spans: gold mist from the bottle, snow from the landing
     const pool: Particle[] = [];
     const free: HTMLSpanElement[] = [];
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0, n = window.innerWidth < 768 ? 40 : 70; i < n; i++) {
       const el = document.createElement("span");
       el.className = "xh-p";
       layer.appendChild(el);
@@ -221,13 +221,6 @@ export default function ChristmasHero({
 
         // the drop, when the back of the sleigh is over the sack
         const rearX = x + REAR.x * sw;
-        if (dropAt < 0) {
-          const sr = sec.getBoundingClientRect();
-          const b = box.getBoundingClientRect();
-          sackCX = b.left - sr.left + b.width / 2;
-          sackTop = b.top - sr.top;
-          sackH = b.height;
-        }
         if (dropAt < 0 && (rearX <= sackCX || p >= 0.9)) {
           dropAt = t;
           startY = y + REAR.y * sh - sackTop;
@@ -330,7 +323,7 @@ export default function ChristmasHero({
   useEffect(() => {
     const c = snow.current;
     const sec = section.current;
-    if (!c || !sec || reduce) return;
+    if (!c || !sec || reduce || window.innerWidth < 768) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
     let w = 0, h = 0, raf = 0, on = true;
@@ -402,11 +395,11 @@ export default function ChristmasHero({
         .xh-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: 50% 100%;
           opacity:0; transition: opacity .9s ease; }
         .xh-bg.is-in { opacity:1; }
-        @media (max-width: 767px) { .xh-bg { object-position: 72% 100%; } }
+        @media (max-width: 767px) { .xh-bg { object-position: 72% 100%; } .xh-mist { display:none; } }
         .xh-shade { position:absolute; inset:0; pointer-events:none;
           background: linear-gradient(90deg, rgba(5,11,32,.78) 0%, rgba(5,11,32,.45) 38%, rgba(5,11,32,0) 62%); }
         @media (max-width: 767px) { .xh-shade { background: linear-gradient(180deg, rgba(5,11,32,.25) 0%, rgba(5,11,32,.55) 18%, rgba(5,11,32,.35) 52%, rgba(5,11,32,0) 70%); } }
-        .xh-mist { position:absolute; left:-20%; width:140%; top:8%; opacity:.35; mix-blend-mode:screen; pointer-events:none;
+        .xh-mist { position:absolute; left:-20%; width:140%; top:8%; opacity:.28; pointer-events:none;
           -webkit-mask-image: radial-gradient(ellipse 50% 45% at 50% 50%, #000 30%, transparent 100%);
           mask-image: radial-gradient(ellipse 50% 45% at 50% 50%, #000 30%, transparent 100%);
           animation: xhMist 60s ease-in-out infinite alternate; }
@@ -419,7 +412,7 @@ export default function ChristmasHero({
           pointer-events:none; opacity:0; transition: opacity .3s ease;
           background: radial-gradient(circle, rgba(255,236,170,.75) 0%, rgba(255,220,140,.25) 35%, transparent 70%); }
         .xh-fx { position:absolute; inset:0; z-index:4; pointer-events:none; }
-        .xh-p { position:absolute; left:0; top:0; border-radius:50%; opacity:0; will-change: transform, opacity; }
+        .xh-p { position:absolute; left:0; top:0; border-radius:50%; opacity:0; }
         .xh-p[data-kind="gold"] { background:#ffe39a; box-shadow: 0 0 8px 2px rgba(255,205,110,.75); }
         .xh-p[data-kind="snow"] { background:#fff; box-shadow: 0 0 6px rgba(255,255,255,.8); }
 
@@ -444,7 +437,7 @@ export default function ChristmasHero({
         @media (max-width: 767px) { .xh-btn { font-size: 13.5px; padding: 11px 18px; } }
         .xh-btn.gold { background: linear-gradient(180deg,#f6d98b,#d9a944); color:#2a1606; box-shadow: 0 8px 24px rgba(217,169,68,.35); }
         .xh-btn.gold:hover { box-shadow: 0 10px 30px rgba(217,169,68,.55); }
-        .xh-btn.ghost { border:1px solid rgba(247,241,230,.45); color:#f7f1e6; background: rgba(5,11,32,.35); backdrop-filter: blur(4px); }
+        .xh-btn.ghost { border:1px solid rgba(247,241,230,.45); color:#f7f1e6; background: rgba(5,11,32,.55); }
         .xh-btn.ghost:hover { background: rgba(247,241,230,.12); }
         .xh-chip { align-self:flex-start; width:fit-content; display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:6px 12px; font-size:12px;
           background: rgba(179,18,43,.85); color:#fff3d6; letter-spacing:.04em; }
