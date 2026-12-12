@@ -1,8 +1,12 @@
 import { useRef } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import BoxStage from "./BoxStage";
+import SnowGlobe from "./SnowGlobe";
+import { isChristmasSeason } from "../../config/season";
 import { Magnetic, Ticker } from "./fx";
 import { EASE_OUT_EXPO, useMotionBudget } from "../motion";
+
+const XMAS = isChristmasSeason();
 
 /**
  * First view of the Discovery Set page: a dark studio with the case turning
@@ -106,6 +110,7 @@ export default function Prelude({
         transition={{ duration: 1.4, ease: EASE_OUT_EXPO }}
       >
         <BoxStage scrollTurn={turn} onSelectVial={onSelectVial} />
+        {XMAS && <SnowGlobe />}
       </motion.div>
 
       {/* Type and purchase, pinned to the bottom of the stage */}
