@@ -85,9 +85,8 @@ export default function DiscoveryTreeHero({
           </picture>
           <span className="dt-glow" aria-hidden="true" />
           <div className="dt-poster" aria-hidden="true">
-            <span className="dt-pk">SENTIRE</span>
+            <img className="dt-logo" src="/assets/sentire-logo-white.webp" width={800} height={130} alt="" />
             <span className="dt-merry">Merry Christmas</span>
-            <span className="dt-ps">Six scents, wrapped for the season</span>
           </div>
         </div>
       </div>
@@ -95,12 +94,11 @@ export default function DiscoveryTreeHero({
   );
 }
 
-// Cormorant Garamond (in /public/fonts), under its own name so it can't clash
-const SERIF = '"SentireSerif", Georgia, serif';
+// Set in the site's own type (Archivo, sentence case, tight tracking, as on
+// the product pages) with the real SENTIRE logo: no tracked gold serif caps.
+const SANS = "var(--font-sans, system-ui)";
 
 const CSS = `
-@font-face{font-family:"SentireSerif";src:url(/fonts/CormorantGaramond-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"SentireSerif";src:url(/fonts/CormorantGaramond-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 .dt{--dt-h:clamp(600px,calc(100svh - 110px),880px);position:relative;overflow:hidden;color:#fbeee0;
   background:radial-gradient(120% 95% at 72% 28%,#8a1724 0%,#6c0b18 42%,#40020b 100%)}
 .dt::before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -121,33 +119,26 @@ const CSS = `
 .dt-glow{position:absolute;left:50%;top:23.4%;width:16cqw;height:16cqw;translate:-50% -50%;border-radius:50%;
   background:radial-gradient(circle,rgba(255,226,150,.85) 0%,rgba(255,200,110,.25) 35%,transparent 70%);
   mix-blend-mode:screen;animation:dtTwinkle 3.2s ease-in-out infinite}
-.dt-poster{position:absolute;inset:0 0 auto 0;padding-top:8.5cqw;display:flex;flex-direction:column;align-items:center;
-  text-align:center;gap:2.2cqw}
-.dt-pk{font:300 max(9px,2.5cqw)/1 var(--font-sans,system-ui);letter-spacing:.6em;padding-left:.6em;color:#f3dfae;
-  animation:dtUp .9s .25s both}
-.dt-merry{font-family:${SERIF};font-weight:500;font-size:8.4cqw;line-height:1;letter-spacing:.07em;padding-left:.07em;
-  text-transform:uppercase;color:#ebc978;text-shadow:0 1px 0 rgba(60,0,10,.4),0 6px 18px rgba(40,0,6,.35);animation:dtUp 1s .4s both}
-.dt-ps{font:400 max(9px,2.2cqw)/1.3 var(--font-sans,system-ui);letter-spacing:.2em;padding-left:.2em;text-transform:uppercase;
-  color:rgba(251,238,224,.88);animation:dtUp 1s .55s both}
-.dt-ps::before{content:"";display:block;width:10cqw;height:1px;margin:0 auto 2.2cqw;background:rgba(235,201,120,.7)}
+.dt-poster{position:absolute;inset:0 0 auto 0;padding-top:9.5cqw;display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:3.4cqw}
+.dt-art .dt-logo{display:block;width:38cqw;height:auto;object-fit:contain;opacity:.96;animation:dtUp .9s .25s both}
+.dt-merry{font:300 9.4cqw/1 ${SANS};letter-spacing:-.035em;color:#fff4e4;animation:dtUp 1s .4s both}
 
 /* the shop side */
 .dt-copy{max-width:520px;justify-self:end;animation:dtUp .9s .15s both}
-.dt-kick{display:flex;align-items:center;gap:12px;font:500 11px/1 var(--font-sans,system-ui);letter-spacing:.28em;text-transform:uppercase;color:#ebc978}
-.dt-kick::before{content:"";width:32px;height:1px;background:currentColor}
-.dt .dt-copy h1{margin:20px 0 0;font-family:${SERIF};font-weight:400;font-size:clamp(42px,4.7vw,66px);line-height:1;letter-spacing:-.005em;
+.dt-kick{display:block;font:500 13px/1.3 ${SANS};color:rgba(251,238,224,.72)}
+.dt .dt-copy h1{margin:14px 0 0;font-family:${SANS};font-weight:300;font-size:clamp(40px,4.6vw,64px);line-height:.98;letter-spacing:-.035em;
   text-transform:none;color:#fff4e4}
-.dt .dt-copy h1 span{color:#ebc978}
 .dt-lede{margin:16px 0 0;font-size:clamp(14px,1.15vw,16px);line-height:1.6;color:rgba(251,238,224,.82)}
 .dt-price{display:flex;align-items:center;gap:14px;margin-top:22px}
-.dt-price b{font-family:${SERIF};font-weight:500;font-size:clamp(42px,3.8vw,54px);line-height:1;color:#ebc978}
-.dt-rs{font-family:var(--font-sans,system-ui);font-weight:400;font-size:.66em;vertical-align:.12em;margin-right:4px}
-.dt-price span{font-size:12px;line-height:1.45;color:rgba(251,238,224,.7);border-left:1px solid rgba(243,212,138,.35);padding-left:14px}
+.dt-price b{font:300 clamp(40px,3.6vw,52px)/1 ${SANS};letter-spacing:-.03em;color:#fff4e4}
+.dt-rs{font-size:.8em;margin-right:2px}
+.dt-price > span{font-size:12px;line-height:1.45;color:rgba(251,238,224,.7);border-left:1px solid rgba(243,212,138,.35);padding-left:14px}
 .dt-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-.dt-btn{border-radius:999px;padding:15px 26px;font:600 12px/1 var(--font-sans,system-ui);letter-spacing:.16em;text-transform:uppercase;
-  cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
-.dt-btn.gold{background:#e8c675;color:#2a0710;border:1px solid #e8c675}
-.dt-btn.gold:hover{background:#f2d690;border-color:#f2d690}
+.dt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;padding:0 24px;
+  font:500 14px/1 ${SANS};cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
+.dt-btn.gold{background:#fff4e4;color:#3a0712;border:1px solid #fff4e4}
+.dt-btn.gold:hover{background:#fff;border-color:#fff}
 .dt-btn.ghost{background:transparent;color:#fbeee0;border:1px solid rgba(251,238,224,.45)}
 .dt-btn.ghost:hover{background:rgba(251,238,224,.08)}
 .dt-btn:focus-visible{outline:2px solid #f7dc93;outline-offset:3px}
@@ -157,8 +148,8 @@ const CSS = `
 .dt-facts{display:flex;gap:0;margin:24px 0 0;padding:0;list-style:none}
 .dt-facts li{flex:1;padding:0 14px;border-left:1px solid rgba(243,212,138,.3)}
 .dt-facts li:first-child{padding-left:0;border-left:0}
-.dt-facts b{display:block;font-family:${SERIF};font-weight:500;font-size:28px;line-height:1;color:#ebc978}
-.dt-facts span{display:block;margin-top:4px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(251,238,224,.6)}
+.dt-facts b{display:block;font:300 26px/1 ${SANS};letter-spacing:-.03em;color:#fff4e4}
+.dt-facts span{display:block;margin-top:5px;font-size:12px;color:rgba(251,238,224,.62)}
 
 @keyframes dtIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @keyframes dtUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -172,9 +163,7 @@ const CSS = `
     -webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}
   .dt-copy{justify-self:auto;max-width:560px;margin:-4px auto 0;padding:0 22px 36px;text-align:center}
   .dt .dt-copy h1{font-size:clamp(36px,10vw,46px)}
-  .dt-kick{justify-content:center;white-space:nowrap;letter-spacing:.2em;font-size:10px;gap:10px}
-  .dt-kick::before{width:20px}
-  .dt-kick::after{content:"";width:20px;height:1px;background:currentColor}
+  .dt-kick{font-size:12px}
   .dt-price,.dt-ctas{justify-content:center}
   .dt-price{text-align:left}
   .dt-ctas .dt-btn{flex:1 1 200px}
@@ -183,6 +172,6 @@ const CSS = `
   .dt-facts li:first-child{padding-left:10px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dt *,.dt *::before{animation:none!important}
+  .dt *{animation:none!important}
 }
 `;
