@@ -138,7 +138,7 @@ export const OFFER_POSTERS = [
     kicker: "A little extra",
     title: "Buy any 50 ml,",
     price: "get a 10 ml free",
-    sub: "A travel spray for the stocking, with every 50 ml bottle.",
+    sub: "A travel spray for the stocking, with a 50 ml bottle.",
     cta: "Shop 50 ml",
     tint: "#2a160a",
     accent: "#ffc98a",
@@ -151,7 +151,7 @@ export function offerBadge(size?: number, price?: number): { tag: string; line: 
   const kind = offerKind({ size, price, quantity: 1 });
   if (kind === "low") return { tag: `3 for ₹${BUY3.toLocaleString("en-IN")}`, line: `Any 3 for ₹2,999 · any 2 for ₹2,199` };
   if (kind === "high") return { tag: "🎁 Free Discovery Set", line: "Buy any 2 luxe 50 ml: Discovery Set (₹549) free", hot: true };
-  if (kind === "mini") return { tag: "Free with 50 ml", line: "Free with every 50 ml bottle" };
+  if (kind === "mini") return { tag: "Free with 50 ml", line: "Free with a 50 ml bottle" };
   return null;
 }
 

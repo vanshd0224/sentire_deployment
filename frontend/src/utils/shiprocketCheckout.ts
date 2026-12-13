@@ -167,7 +167,7 @@ function shopifyFallbackUrl(rawItems: any[], couponCode?: string) {
 export async function startShiprocketCheckout(
   event: Event,
   items: any[],
-  opts: { couponCode?: string } = {},
+  opts: { couponCode?: string; discountChoice?: string } = {},
 ): Promise<void> {
   // where the visitor came from (saved on landing: the address loses it)
   const utm = (() => {
@@ -196,6 +196,7 @@ export async function startShiprocketCheckout(
           bundleSize: i.bundleSize || undefined, // bundle discount, worked out by the server
         })),
         couponCode: opts.couponCode || undefined,
+        discountChoice: opts.discountChoice || undefined, // the discount picked in the bag
         ref: getPartnerRef(), // influencer partner link, if they came from one
         utm,
     }),

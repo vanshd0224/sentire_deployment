@@ -575,7 +575,7 @@ const SACK_OFFERS = [
   ["Any 3 × 50 ml", "₹2,999"],
   ["Any 2 × 50 ml", "₹2,199"],
   ["Buy 2 luxe 50 ml", "Discovery Set free"],
-  ["With every 50 ml", "10 ml free"],
+  ["With a 50 ml", "10 ml free"],
 ];
 function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; onShop: () => void }) {
   // where each tag settles, from the sack's mouth (px) and its tilt

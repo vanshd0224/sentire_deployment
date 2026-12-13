@@ -23,7 +23,7 @@ const xmasItems = [
   { text: "🎄 CHRISTMAS: ANY 3 × 50 ML FOR ₹2,999", icon: "" },
   { text: "🎁 ANY 2 × 50 ML FOR ₹2,199", icon: "" },
   { text: "BUY 2 LUXE 50 ML, GET A DISCOVERY SET FREE", icon: "" },
-  { text: "FREE 10 ML WITH EVERY 50 ML", icon: "" },
+  { text: "FREE 10 ML WITH A 50 ML", icon: "" },
   { text: "COMPLIMENTARY SHIPPING ON ALL ORDERS ABOVE ₹999", icon: "" },
 ];
 const items = isChristmasSeason() ? xmasItems : baseItems;

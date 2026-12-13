@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect, useRef, type MouseEvent } from "react";
 import { couponDiscount as discountForCoupon, lookupCoupon } from "../utils/coupons";
 import { bestOffer } from "../utils/offers";
 import OfferStrip from "./OfferStrip";
+import DiscountRow, { useDiscountChoice } from "./DiscountRow";
+import { chosenDiscount, discountOptions } from "../utils/discountChoice";
 import { isLoggedIn } from "../utils/account";
 import { createOrGetShopifyCheckoutUrl } from "../utils/shopifyCart";
 import { isShiprocketCheckoutOn, startShiprocketCheckout, warmShiprocketCheckout } from "../utils/shiprocketCheckout";
@@ -186,10 +188,13 @@ export default function CartPage({
     subtotal >= FREE_SHIPPING_THRESHOLD && items.length > 0;
   const shippingCost =
     items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : 100;
-  // Christmas offers don't add to a coupon: whichever saves more applies
   const offer = useMemo(() => bestOffer(items), [items]);
-  const offerWins = offer.amount > couponDiscount;
-  const finalTotal = Math.max(0, subtotal - (offerWins ? offer.amount : couponDiscount) + shippingCost);
+  // one discount per order: the biggest by default, or the customer's pick
+  const [discountChoice, setDiscountChoice] = useDiscountChoice();
+  const discounts = useMemo(() => discountOptions(items, subtotal, appliedCoupon), [items, subtotal, appliedCoupon]);
+  const chosen = chosenDiscount(discounts, discountChoice);
+  const offerWins = chosen?.id === "offer";
+  const finalTotal = Math.max(0, subtotal - (chosen?.amount ?? 0) + shippingCost);
 
   const handleApplyCoupon = async (codeToApply?: string) => {
     const code = (codeToApply || couponInput).trim().toUpperCase();
@@ -279,6 +284,7 @@ export default function CartPage({
       try {
         await startShiprocketCheckout(e?.nativeEvent ?? new Event("click"), items, {
           couponCode: appliedCoupon ?? undefined,
+          discountChoice: chosen?.id,
         });
         setIsRedirecting(false);
         return;
@@ -846,19 +852,7 @@ export default function CartPage({
                       ₹ {subtotal.toLocaleString()}
                     </span>{" "}
                   </div>{" "}
-                  {offerWins && (
-                    <div className="flex justify-between items-baseline" style={{ color: "#6b1422", fontWeight: 600, fontSize: "12px" }}>
-                      <span>Christmas offer</span>
-                      <span>-₹{offer.amount.toLocaleString("en-IN")}</span>
-                    </div>
-                  )}
-                  {couponDiscount > 0 && !offerWins && (
-                    <div className="flex justify-between text-[#6b1422] font-semibold">
-                      {" "}
-                      <span>Coupon Discount ({appliedCoupon})</span>{" "}
-                      <span>- ₹ {couponDiscount.toLocaleString()}</span>{" "}
-                    </div>
-                  )}
+                  <DiscountRow options={discounts} chosen={chosen} onChoose={setDiscountChoice} />
                   <div className="flex justify-between text-[#111111]/80">
                     {" "}
                     <span>Express Shipping</span>{" "}

@@ -11,7 +11,7 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
     "Any 3 × 50 ml for ₹2,999",
     "Any 2 × 50 ml for ₹2,199",
     "Buy 2 luxe 50 ml → Discovery Set free",
-    "Free 10 ml with every 50 ml",
+    "Free 10 ml with a 50 ml",
   ];
   return (
     <div
@@ -33,7 +33,7 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
             <li key={t}>• {t}</li>
           ))}
         </ul>
-        <p className="mt-1.5 text-[11px] text-[#1a1206]/60">Applied automatically in your bag.</p>
+        <p className="mt-1.5 text-[11px] text-[#1a1206]/60">One offer per bottle (a 10 ml is free with a 50 ml that isn’t already in another offer). Your bag applies the best price; you can change it there.</p>
       </div>
     </div>
   );

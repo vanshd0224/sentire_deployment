@@ -8,6 +8,8 @@ import React, {
 import { couponDiscount as discountForCoupon, lookupCoupon } from "../utils/coupons";
 import { bestOffer } from "../utils/offers";
 import OfferStrip from "./OfferStrip";
+import DiscountRow, { useDiscountChoice } from "./DiscountRow";
+import { chosenDiscount, discountOptions } from "../utils/discountChoice";
 import { createOrGetShopifyCheckoutUrl } from "../utils/shopifyCart";
 import { isShiprocketCheckoutOn, startShiprocketCheckout, warmShiprocketCheckout } from "../utils/shiprocketCheckout";
 import { auth } from "../lib/firebase";
@@ -359,8 +361,12 @@ export default function CartDrawer({
     items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : 100;
   // Christmas offers don't add to a coupon: whichever saves more applies
   const offer = useMemo(() => bestOffer(items), [items]);
-  const offerWins = offer.amount > couponDiscount;
-  const finalTotal = Math.max(0, subtotal - (offerWins ? offer.amount : couponDiscount) + shippingCost);
+  // one discount per order: the biggest by default, or the customer's pick
+  const [discountChoice, setDiscountChoice] = useDiscountChoice();
+  const discounts = useMemo(() => discountOptions(items, subtotal, appliedCoupon), [items, subtotal, appliedCoupon]);
+  const chosen = chosenDiscount(discounts, discountChoice);
+  const offerWins = chosen?.id === "offer";
+  const finalTotal = Math.max(0, subtotal - (chosen?.amount ?? 0) + shippingCost);
 
   const handleQuantityChange = useCallback(
     (item: CartItem, delta: number) => {
@@ -1301,39 +1307,7 @@ export default function CartDrawer({
                   ₹{(subtotal || 0).toLocaleString()}
                 </span>{" "}
               </div>{" "}
-              {offerWins && (
-                <div className="flex justify-between items-baseline" style={{ color: "#6b1422", fontWeight: 600, fontSize: "12px" }}>
-                  <span>Christmas offer</span>
-                  <span>-₹{offer.amount.toLocaleString("en-IN")}</span>
-                </div>
-              )}
-              {couponDiscount > 0 && !offerWins && (
-                <div className="flex justify-between items-baseline">
-                  {" "}
-                  <span
-                    style={{
-                      fontFamily: "var(--font-sans)",
-                      fontSize: "11px",
-                      color: "#6b1422",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {" "}
-                    Promo Discount ({appliedCoupon})
-                  </span>{" "}
-                  <span
-                    style={{
-                      fontFamily: "var(--font-sans)",
-                      fontSize: "12px",
-                      color: "#6b1422",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {" "}
-                    -₹{couponDiscount.toLocaleString()}
-                  </span>{" "}
-                </div>
-              )}
+              <DiscountRow options={discounts} chosen={chosen} onChoose={setDiscountChoice} />
               <div className="flex justify-between items-baseline">
                 {" "}
                 <span
@@ -1420,6 +1394,7 @@ export default function CartDrawer({
                   try {
                     await startShiprocketCheckout(e.nativeEvent, items, {
                       couponCode: appliedCoupon || undefined,
+                      discountChoice: chosen?.id,
                     });
                     setIsRedirecting(false);
                     return;

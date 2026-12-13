@@ -75,7 +75,7 @@ export default function OfferPopup({ page, onShop }: { page: string; onShop: () 
               <b>Any 2 × 50 ml</b> for ₹2,199
             </li>
             <li>
-              <b>Free 10 ml</b> with every 50 ml
+              <b>Free 10 ml</b> with a 50 ml
             </li>
           </ul>
           <p className="op-note">Applied automatically in your bag · Sale ends 6 Jan</p>

@@ -61,8 +61,10 @@ const BUNDLE_OFF = { 2: 150, 3: 250, 4: 400 };
  * and the public codes they qualify for; the code they entered is still
  * kept on the order (requested_coupon). As in the bag, the coupon applies
  * to the total after the bundle discount.
+ * `choice` is the customer's pick in the bag: "offer" (the Christmas offer),
+ * one coupon code, or nothing (the biggest saving).
  */
-async function bagDiscount(code, lines, bundles = []) {
+async function bagDiscount(code, lines, bundles = [], choice) {
   const entered = String(code || '').trim().toUpperCase();
   // the bag's code: a site code, or an influencer partner's code
   const enteredRule = entered ? RULES[entered] || (await partners.partnerRule(entered)) : null;
@@ -87,8 +89,13 @@ async function bagDiscount(code, lines, bundles = []) {
     // The checkout is locked to what we send, so a bundle also gets the best
     // public code it qualifies for (Shiprocket lists PC100/PC200, and
     // tapping them there wouldn't work).
+    const pick = String(choice || '').trim().toUpperCase();
+    const wantsOffer = pick === 'OFFER' && offerSeason;
     let best = null;
-    const candidates = enteredRule ? [entered, ...PUBLIC.filter((p) => p !== entered)] : PUBLIC;
+    let candidates = enteredRule ? [entered, ...PUBLIC.filter((p) => p !== entered)] : PUBLIC;
+    // a picked coupon: only that one (and only one the customer can use)
+    if (pick && !wantsOffer && candidates.includes(pick)) candidates = [pick];
+    if (wantsOffer) candidates = [];
     for (const c of candidates) {
       const rule = c === entered ? enteredRule : RULES[c];
       if (base < rule.min) continue;
@@ -99,14 +106,15 @@ async function bagDiscount(code, lines, bundles = []) {
 
     // Christmas offers on the bottles outside a bundle; they don't add to a
     // coupon, so the customer gets whichever saves more (as in the bag)
-    if (offerSeason) {
+    const pickedCoupon = pick && !wantsOffer && candidates.length === 1 && candidates[0] === pick;
+    if (offerSeason && !pickedCoupon) {
       const bundled = new Map();
       for (const b of bundles) bundled.set(String(b.variant_id), (bundled.get(String(b.variant_id)) || 0) + b.quantity);
       const loose = lines
         .map((l) => ({ variant_id: l.variant_id, quantity: l.quantity - (bundled.get(String(l.variant_id)) || 0) }))
         .filter((l) => l.quantity > 0);
       const offerOff = Math.min(offers.bestOffer(loose, metas), subtotal);
-      if (offerOff > (best ? best.amount : 0)) {
+      if (offerOff > (best ? best.amount : 0) || (wantsOffer && offerOff > 0)) {
         amount = bundleOff + offerOff;
         if (!amount) return null;
         return { coupon_code: bundleOff ? 'XMAS+BUNDLE' : 'XMAS-OFFER', amount: Math.min(amount, subtotal) };

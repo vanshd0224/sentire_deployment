@@ -35,6 +35,7 @@ const tokenSchema = z.object({
     .min(1)
     .max(30),
   couponCode: z.string().max(40).optional(),
+  discountChoice: z.string().max(40).optional(), // "offer" or a coupon code, picked in the bag
   ref: z.string().max(40).optional(), // influencer partner link the customer came from
   utm: z.string().max(300).optional(),
 });
@@ -91,6 +92,7 @@ router.post('/checkout-token', async (req, res) => {
         items
           .filter((i) => i.bundleSize)
           .map((i) => ({ variant_id: String(resolveVariantId(i)), quantity: i.quantity || 1, bundleSize: i.bundleSize })),
+        parsed.data.discountChoice,
       ),
     });
     if (!session.token) throw new Error('No token returned');
