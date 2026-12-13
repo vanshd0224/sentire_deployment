@@ -24,7 +24,6 @@ import {
   useMotionBudget,
 } from "../editorial/motion";
 import { isChristmasSeason } from "../config/season";
-import OfferSlider from "./OfferSlider";
 import ChristmasDiscoveryHero from "../editorial/discovery/ChristmasDiscoveryHero";
 
 // Santa sits in the phone bar at Christmas and rises above it; keep the
@@ -121,7 +120,6 @@ export default function DiscoverySetPage({
         <ChristmasDiscoveryHero onAdd={addToCart} added={added} onExplore={toReel} price={PRICE} />
       )}
 
-      {XMAS && <OfferSlider onShop={() => onNavigate?.("perfumes")} />}
 
       {/* ── 1. The case ─────────────────────────────────────────── */}
       <Prelude
