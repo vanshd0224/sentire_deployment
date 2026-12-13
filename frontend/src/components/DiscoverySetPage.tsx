@@ -119,14 +119,16 @@ export default function DiscoverySetPage({
       {XMAS && <DiscoveryTreeHero onAdd={addToCart} added={added} onExplore={toReel} price={PRICE} />}
 
 
-      {/* ── 1. The case ─────────────────────────────────────────── */}
-      <Prelude
-        onAdd={addToCart}
-        added={added}
-        onHome={onBackToHome}
-        onExplore={toReel}
-        onSelectVial={toReel}
-      />
+      {/* ── 1. The case (the Christmas poster takes its place in season) ── */}
+      {!XMAS && (
+        <Prelude
+          onAdd={addToCart}
+          added={added}
+          onHome={onBackToHome}
+          onExplore={toReel}
+          onSelectVial={toReel}
+        />
+      )}
       <div ref={preludeEnd} />
 
       {/* ── 2. Why a set: a paragraph that lights up as you read ── */}
