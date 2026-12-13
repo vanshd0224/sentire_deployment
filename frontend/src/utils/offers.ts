@@ -5,8 +5,10 @@ import { isChristmasSeason } from "../config/season";
  * checkout server applies the same rules (backend/services/offers.js), so
  * keep the two in step.
  *
- *  - Buy 3 for ₹2999 / Buy 2 for ₹2199: 50 ml bottles priced up to ₹1,700
- *  - Buy 2 of the ₹1,900+ 50 ml bottles: a Discovery Set free
+ *  - Buy 3 for ₹2999: any 50 ml bottles. An order on it gets no free
+ *    Discovery Set or 10 ml.
+ *  - Buy 2 for ₹2199: 50 ml bottles under ₹2,200
+ *  - Buy 2 of the ₹2,200+ 50 ml bottles: a Discovery Set free
  *  - Every 50 ml bottle not in another offer: one 10 ml free
  * Each bottle counts towards one offer; the bag picks the cheapest total.
  * Offers don't add to coupons: the bag uses whichever saves more.
@@ -14,11 +16,12 @@ import { isChristmasSeason } from "../config/season";
 
 export const OFFERS_ON = isChristmasSeason();
 
-export const LOW_MAX = 1700; // "around ₹1,500" 50 ml bottles
-export const HIGH_MIN = 1900; // "around ₹2,000" 50 ml bottles
+export const HIGH_MIN = 2200; // 50 ml from ₹2,200: two of them earn a Discovery Set
+export const LOW_MAX = HIGH_MIN - 1; // 50 ml under ₹2,200: two for ₹2,199
 export const BUY3 = 2999;
 export const BUY2 = 2199;
 export const DISCOVERY_PRICE = 549;
+const CHEAPEST_50 = 1085; // our cheapest 50 ml (Calantha, Deep Crush)
 
 export type OfferLine = {
   productId?: string;
@@ -33,8 +36,7 @@ type Kind = "low" | "high" | "mini" | "disc" | null;
 export function offerKind(l: OfferLine): Kind {
   if (l.bundleSize) return null;
   if (l.productId === "discovery-set") return "disc";
-  if (l.size === 50 && l.price <= LOW_MAX) return "low";
-  if (l.size === 50 && l.price >= HIGH_MIN) return "high";
+  if (l.size === 50) return l.price >= HIGH_MIN ? "high" : "low";
   if (l.size === 10) return "mini";
   return null;
 }
@@ -61,15 +63,21 @@ export function bestOffer(lines: OfferLine[]): OfferResult {
   const sum = (a: number[], n: number) => a.slice(0, n).reduce((s, x) => s + x, 0);
 
   let best: OfferResult = none;
-  for (let a = 0; a * 3 <= low.length; a++) {
-    for (let b = 0; a * 3 + b * 2 <= low.length; b++) {
-      const used = a * 3 + b * 2;
-      const groupSave = sum(low, used) - a * BUY3 - b * BUY2;
-      for (let c = 0; c * 2 <= high.length; c++) {
-        const freeDisc = Math.min(c, disc.length);
+  // Buy 3 takes the dearest bottles (any 50 ml); the rest can pair up
+  const fifty = [...low.map((p) => ({ p, low: true })), ...high.map((p) => ({ p, low: false }))].sort((x, y) => y.p - x.p);
+  for (let a = 0; a * 3 <= fifty.length; a++) {
+    const left = fifty.slice(a * 3);
+    const leftLow = left.filter((u) => u.low).map((u) => u.p);
+    const leftHigh = left.length - leftLow.length;
+    const buy3Save = fifty.slice(0, a * 3).reduce((s, u) => s + u.p, 0) - a * BUY3;
+    for (let b = 0; b * 2 <= leftLow.length; b++) {
+      const groupSave = buy3Save + sum(leftLow, b * 2) - b * BUY2;
+      // an order on "3 for 2999" gets no free Discovery Set or 10 ml
+      for (let c = 0; c * 2 <= (a ? 0 : leftHigh); c++) {
+        const freeDisc = a ? 0 : Math.min(c, disc.length);
         const discSave = sum(disc, freeDisc);
-        const rest = low.length - used + high.length - c * 2;
-        const freeMini = Math.min(rest, mini.length);
+        const rest = leftLow.length - b * 2 + leftHigh - c * 2;
+        const freeMini = a ? 0 : Math.min(rest, mini.length);
         const miniSave = sum(mini, freeMini);
         const amount = Math.round(groupSave + discSave + miniSave);
         if (amount > best.amount) {
@@ -87,17 +95,29 @@ export function bestOffer(lines: OfferLine[]): OfferResult {
 }
 
 /** One short nudge towards the next offer, or null. */
-export function offerNudge(lines: OfferLine[]): { text: string; addDiscovery?: boolean } | null {
+export function offerNudge(lines: OfferLine[]): { text: string; addDiscovery?: boolean; swap?: boolean } | null {
   if (!OFFERS_ON) return null;
   const n = (k: Kind) => lines.filter((l) => offerKind(l) === k).reduce((s, l) => s + l.quantity, 0);
   const low = n("low");
   const high = n("high");
   const disc = n("disc");
-  if (high >= 2 && disc < Math.floor(high / 2)) return { text: "Your Discovery Set is free! Add it to the bag 🎁", addDiscovery: true };
-  if (low % 3 === 2) return { text: `Add one more 50 ml and get all three for ₹${BUY3} 🎄` };
-  if (low % 3 === 1 && low < 3) return { text: `Add one more 50 ml and get both for ₹${BUY2} 🎄` };
-  if (high % 2 === 1) return { text: "Add another 50 ml luxe bottle and get a Discovery Set free 🎁" };
-  if (low + high === 0) return { text: `Christmas offers: 3 × 50 ml for ₹${BUY3} · 2 for ₹${BUY2} · free 10 ml with any 50 ml` };
+  const fifty = low + high;
+  const onBuy3 = bestOffer(lines).parts.some((p) => p.includes("Buy 3"));
+  if (!onBuy3 && high >= 2 && disc < Math.floor(high / 2)) {
+    // free outright, or only in place of two free 10 ml (each bottle counts once)
+    const withDisc = bestOffer([...lines, { productId: "discovery-set", size: 36, price: DISCOVERY_PRICE, quantity: 1 }]).amount;
+    if (withDisc - bestOffer(lines).amount >= DISCOVERY_PRICE) return { text: "Your Discovery Set is free! Add it to the bag 🎁", addDiscovery: true };
+    return { text: "Prefer the Discovery Set? Take it free in place of two free 10 ml 🎁", addDiscovery: true, swap: true };
+  }
+  if (fifty % 3 === 2) return { text: `Add one more 50 ml and get all three for ₹${BUY3.toLocaleString("en-IN")} 🎄` };
+  if (fifty === 1 && low === 1) {
+    // a pair for ₹2,199 only saves if this bottle plus the cheapest one cost more
+    const p = lines.find((l) => offerKind(l) === "low")?.price ?? 0;
+    if (p + CHEAPEST_50 > BUY2) return { text: `Add one more 50 ml under ₹2,200 and get both for ₹${BUY2.toLocaleString("en-IN")} 🎄` };
+    return { text: `Add two more 50 ml and get all three for ₹${BUY3.toLocaleString("en-IN")} 🎄` };
+  }
+  if (fifty === 1 && high === 1) return { text: "Add another 50 ml of ₹2,200 or more and get a Discovery Set free 🎁" };
+  if (fifty === 0) return { text: `Christmas offers: any 3 × 50 ml for ₹${BUY3.toLocaleString("en-IN")} · free 10 ml with a 50 ml` };
   return null;
 }
 
@@ -108,7 +128,7 @@ export const OFFER_POSTERS = [
     kicker: "Christmas hamper",
     title: "Buy 3",
     price: `for ₹${BUY3.toLocaleString("en-IN")}`,
-    sub: "Any three 50 ml extraits, from Calantha to Mirai. Worth up to ₹4,865.",
+    sub: "Any three 50 ml extraits, from Calantha to White Oud. Worth up to ₹8,667.",
     cta: "Build your hamper",
     tint: "#0e2a1d",
     accent: "#f5d68a",
@@ -118,7 +138,7 @@ export const OFFER_POSTERS = [
     kicker: "For the two of you",
     title: "Buy 2",
     price: `for ₹${BUY2.toLocaleString("en-IN")}`,
-    sub: "Any two 50 ml extraits, his and hers, tied with one ribbon.",
+    sub: "Any two 50 ml extraits under ₹2,200, his and hers, tied with one ribbon.",
     cta: "Pick a pair",
     tint: "#0f2340",
     accent: "#d7e6ff",
@@ -128,7 +148,7 @@ export const OFFER_POSTERS = [
     kicker: "Santa's surprise",
     title: "Buy 2,",
     price: "Discovery Set free",
-    sub: "Two of our luxe 50 ml (Midnight, Herrlich, 0809, White Oud) and six more scents on us.",
+    sub: "Two of our ₹2,200+ 50 ml (0809, White Oud) and six more scents on us.",
     cta: "Unwrap the offer",
     tint: "#4a0710",
     accent: "#ffe08a",
@@ -149,8 +169,8 @@ export const OFFER_POSTERS = [
 export function offerBadge(size?: number, price?: number): { tag: string; line: string; hot?: boolean } | null {
   if (!OFFERS_ON || !price) return null;
   const kind = offerKind({ size, price, quantity: 1 });
-  if (kind === "low") return { tag: `3 for ₹${BUY3.toLocaleString("en-IN")}`, line: `Any 3 for ₹2,999 · any 2 for ₹2,199` };
-  if (kind === "high") return { tag: "🎁 Free Discovery Set", line: "Buy any 2 luxe 50 ml: Discovery Set (₹549) free", hot: true };
+  if (kind === "low") return { tag: `3 for ₹${BUY3.toLocaleString("en-IN")}`, line: `Any 3 × 50 ml for ₹2,999 · 2 under ₹2,200 for ₹2,199` };
+  if (kind === "high") return { tag: "🎁 Free Discovery Set", line: "Any 3 × 50 ml for ₹2,999 · 2 of ₹2,200+: Discovery Set (₹549) free", hot: true };
   if (kind === "mini") return { tag: "Free with 50 ml", line: "Free with a 50 ml bottle" };
   return null;
 }

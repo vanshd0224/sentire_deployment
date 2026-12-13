@@ -21,8 +21,8 @@ const baseItems = [
 // Christmas: the hamper offers lead the bar
 const xmasItems = [
   { text: "🎄 CHRISTMAS: ANY 3 × 50 ML FOR ₹2,999", icon: "" },
-  { text: "🎁 ANY 2 × 50 ML FOR ₹2,199", icon: "" },
-  { text: "BUY 2 LUXE 50 ML, GET A DISCOVERY SET FREE", icon: "" },
+  { text: "🎁 2 × 50 ML UNDER ₹2,200 FOR ₹2,199", icon: "" },
+  { text: "BUY 2 × 50 ML OF ₹2,200+, GET A DISCOVERY SET FREE", icon: "" },
   { text: "FREE 10 ML WITH A 50 ML", icon: "" },
   { text: "COMPLIMENTARY SHIPPING ON ALL ORDERS ABOVE ₹999", icon: "" },
 ];

@@ -63,7 +63,7 @@ export default function OfferPopup({ page, onShop }: { page: string; onShop: () 
         <div className="op-body">
           <span className="op-kick">🎅 Before you go</span>
           <h3>
-            Buy any 2 luxe 50 ml,
+            Buy two 50 ml of ₹2,200+,
             <br />
             <em>the Discovery Set is free.</em>
           </h3>
@@ -72,7 +72,7 @@ export default function OfferPopup({ page, onShop }: { page: string; onShop: () 
               <b>Any 3 × 50 ml</b> for ₹2,999
             </li>
             <li>
-              <b>Any 2 × 50 ml</b> for ₹2,199
+              <b>2 × 50 ml under ₹2,200</b> for ₹2,199
             </li>
             <li>
               <b>Free 10 ml</b> with a 50 ml

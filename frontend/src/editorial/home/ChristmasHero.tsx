@@ -573,8 +573,8 @@ export default function ChristmasHero({
 /** The Christmas offers: they fly out of the open sack one by one and fan out above it. */
 const SACK_OFFERS = [
   ["Any 3 × 50 ml", "₹2,999"],
-  ["Any 2 × 50 ml", "₹2,199"],
-  ["Buy 2 luxe 50 ml", "Discovery Set free"],
+  ["2 × 50 ml under ₹2,200", "₹2,199"],
+  ["2 × 50 ml of ₹2,200+", "Discovery Set free"],
   ["With a 50 ml", "10 ml free"],
 ];
 function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; onShop: () => void }) {

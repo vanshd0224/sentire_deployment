@@ -1,14 +1,15 @@
 /**
  * Christmas hamper offers, as the bag works them out
  * (frontend/src/utils/offers.ts) — keep the two in step.
- *  - Buy 3 for ₹2999 / Buy 2 for ₹2199: 50 ml bottles priced up to ₹1,700
- *  - Buy 2 of the ₹1,900+ 50 ml bottles: a Discovery Set free
+ *  - Buy 3 for ₹2999: any 50 ml bottles. An order on it gets no free
+ *    Discovery Set or 10 ml.
+ *  - Buy 2 for ₹2199: 50 ml bottles under ₹2,200
+ *  - Buy 2 of the ₹2,200+ 50 ml bottles: a Discovery Set free
  *  - Every 50 ml bottle not in another offer: one 10 ml free
  * Each bottle counts towards one offer; the best total for the customer wins.
  * Live from 1 Dec to 6 Jan (India time).
  */
-const LOW_MAX = 1700;
-const HIGH_MIN = 1900;
+const HIGH_MIN = 2200; // two of these earn a Discovery Set; cheaper ones pair for ₹2,199
 const BUY3 = 2999;
 const BUY2 = 2199;
 
@@ -23,8 +24,7 @@ function kind(meta) {
   if (!meta) return null;
   if (meta.handle === 'discovery-set') return 'disc';
   const size = /50\s*ML/i.test(meta.title) ? 50 : /10\s*ML/i.test(meta.title) ? 10 : 0;
-  if (size === 50 && meta.price <= LOW_MAX) return 'low';
-  if (size === 50 && meta.price >= HIGH_MIN) return 'high';
+  if (size === 50) return meta.price >= HIGH_MIN ? 'high' : 'low';
   if (size === 10) return 'mini';
   return null;
 }
@@ -47,14 +47,20 @@ function bestOffer(lines, meta, now = new Date()) {
   const { low, high, mini, disc } = units;
   const sum = (a, n) => a.slice(0, n).reduce((s, x) => s + x, 0);
   let best = 0;
-  for (let a = 0; a * 3 <= low.length; a++) {
-    for (let b = 0; a * 3 + b * 2 <= low.length; b++) {
-      const used = a * 3 + b * 2;
-      const groupSave = sum(low, used) - a * BUY3 - b * BUY2;
-      for (let c = 0; c * 2 <= high.length; c++) {
-        const discSave = sum(disc, Math.min(c, disc.length));
-        const rest = low.length - used + high.length - c * 2;
-        const miniSave = sum(mini, Math.min(rest, mini.length));
+  // Buy 3 takes the dearest bottles (any 50 ml); the rest can pair up
+  const fifty = [...low.map((p) => ({ p, low: true })), ...high.map((p) => ({ p, low: false }))].sort((x, y) => y.p - x.p);
+  for (let a = 0; a * 3 <= fifty.length; a++) {
+    const left = fifty.slice(a * 3);
+    const leftLow = left.filter((u) => u.low).map((u) => u.p);
+    const leftHigh = left.length - leftLow.length;
+    const buy3Save = fifty.slice(0, a * 3).reduce((s, u) => s + u.p, 0) - a * BUY3;
+    for (let b = 0; b * 2 <= leftLow.length; b++) {
+      const groupSave = buy3Save + sum(leftLow, b * 2) - b * BUY2;
+      // an order on "3 for 2999" gets no free Discovery Set or 10 ml
+      for (let c = 0; c * 2 <= (a ? 0 : leftHigh); c++) {
+        const discSave = a ? 0 : sum(disc, Math.min(c, disc.length));
+        const rest = leftLow.length - b * 2 + leftHigh - c * 2;
+        const miniSave = a ? 0 : sum(mini, Math.min(rest, mini.length));
         best = Math.max(best, Math.round(groupSave + discSave + miniSave));
       }
     }

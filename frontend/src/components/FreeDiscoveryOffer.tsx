@@ -38,12 +38,12 @@ export default function FreeDiscoveryOffer({
         <div className="fdo-copy">
           <span className="fdo-kick">🎁 Santa's biggest gift</span>
           <h2>
-            Buy any 2.
+            Buy 2 luxe.
             <br />
             <em>Get the Discovery Set free.</em>
           </h2>
           <p>
-            Pick two of our luxe 50 ml extraits and we add all six scents of the Discovery Set to the box, free.
+            Pick two of our ₹2,200+ 50 ml extraits and we add all six scents of the Discovery Set to the box, free.
             <b> Worth ₹{DISCOVERY_PRICE}.</b>
           </p>
           <div className="fdo-eq" aria-hidden>

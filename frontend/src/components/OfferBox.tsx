@@ -9,8 +9,8 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
   const mine = offerBadge(size, price);
   const all = [
     "Any 3 × 50 ml for ₹2,999",
-    "Any 2 × 50 ml for ₹2,199",
-    "Buy 2 luxe 50 ml → Discovery Set free",
+    "2 × 50 ml under ₹2,200 for ₹2,199",
+    "2 × 50 ml of ₹2,200+ → Discovery Set free",
     "Free 10 ml with a 50 ml",
   ];
   return (
@@ -33,7 +33,7 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
             <li key={t}>• {t}</li>
           ))}
         </ul>
-        <p className="mt-1.5 text-[11px] text-[#1a1206]/60">One offer per bottle (a 10 ml is free with a 50 ml that isn’t already in another offer). Your bag applies the best price; you can change it there.</p>
+        <p className="mt-1.5 text-[11px] text-[#1a1206]/60">3 for ₹2,999 doesn’t combine with any other free gift. Otherwise each bottle counts towards one offer. Your bag applies the best price, and you can change it there.</p>
       </div>
     </div>
   );

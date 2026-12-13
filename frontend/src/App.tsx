@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, lazy, Suspense, useTransition } from "react";
 import { syncAddToCartToShopifyStorefront } from "./utils/shopifyCart";
 import { ALL_PERFUMES } from "./data/perfumes";
+import { declineGift, settleGifts, undeclineGift } from "./utils/autoGifts";
 import Navbar, { PerfumeFilterOptions } from "./components/Navbar";
 import NotFoundPage from "./components/NotFoundPage";
 import HeroRing from "./editorial/home/HeroRing";
@@ -143,6 +144,20 @@ export default function App() {
     }, 400);
     return () => clearTimeout(preloaderTimer);
   }, []);
+
+  // Christmas gifts the bag has earned go in by themselves (and come out if
+  // they stop being free)
+  useEffect(() => {
+    const r = settleGifts(cartItems, ALL_PERFUMES);
+    if (!r) return;
+    setCartItems(r.items);
+    if (r.added.length)
+      setCartToast({
+        id: Date.now(),
+        message: `🎁 Free ${r.added.map((g) => g.name).join(" + ")} added to your bag`,
+        img: r.added[0].image,
+      });
+  }, [cartItems]);
 
   useEffect(() => {
     try {
@@ -567,7 +582,10 @@ export default function App() {
       engravingDate,
       // Build-Your-Own-Bundle bottle: its bundle (2/3/4) sets the discount at checkout
       ...(item?.bundleSize ? { bundleSize: Number(item.bundleSize) } : {}),
+      // a Christmas gift from the bag's "Add free": it comes out again if it stops being free
+      ...(item?.autoGift ? { autoGift: true } : {}),
     };
+    undeclineGift(item);
 
     setCartItems((prev) => {
       // If adding a personalised bottle, replace any unpersonalised version of the same product & size!
@@ -621,6 +639,8 @@ export default function App() {
     size: number,
     delta: number,
   ) => {
+    const line = cartItems.find((i) => i.productId === productId && i.size === size);
+    if (line && line.quantity + delta <= 0) declineGift(line);
     setCartItems((prev) => {
       return prev
         .map((item) => {
@@ -635,6 +655,7 @@ export default function App() {
   };
 
   const handleRemoveCartItem = (productId: string, size: number) => {
+    declineGift(cartItems.find((i) => i.productId === productId && i.size === size));
     setCartItems((prev) =>
       prev.filter(
         (item) => !(item.productId === productId && item.size === size),

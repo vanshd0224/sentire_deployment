@@ -47,10 +47,11 @@ export default function OfferStrip({
                   image: "/discovery/studio/box-front.jpg",
                   img: "/discovery/studio/box-front.jpg",
                   variantTitle: "6 × 6ML Travel Sprays (36ML Total)",
+                  autoGift: true,
                 })
               }
             >
-              Add free
+              {nudge.swap ? "Swap" : "Add free"}
             </button>
           )}
         </p>
@@ -73,6 +74,7 @@ export default function OfferStrip({
                 quantity: 1,
                 image: img,
                 img,
+                autoGift: true,
               });
             }}
           >

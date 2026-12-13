@@ -116,6 +116,7 @@ export interface CartItem {
   engravingText?: string;
   engravingDate?: string;
   bundleSize?: number; // a Build-Your-Own-Bundle bottle (2/3/4)
+  autoGift?: boolean; // a Christmas gift the bag put in by itself (utils/autoGifts)
 }
 
 export interface CartDrawerProps {
