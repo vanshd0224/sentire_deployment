@@ -24,7 +24,7 @@ import {
   useMotionBudget,
 } from "../editorial/motion";
 import { isChristmasSeason } from "../config/season";
-import ChristmasDiscoveryHero from "../editorial/discovery/ChristmasDiscoveryHero";
+import DiscoveryTreeHero from "../editorial/discovery/DiscoveryTreeHero";
 
 // Santa sits in the phone bar at Christmas and rises above it; keep the
 // sticky bag bar clear of him
@@ -115,10 +115,8 @@ export default function DiscoverySetPage({
 
   return (
     <div className="ds min-h-screen bg-paper text-ink antialiased">
-      {/* ── 0. Christmas: Santa hangs the six on the tree ─────────── */}
-      {XMAS && (
-        <ChristmasDiscoveryHero onAdd={addToCart} added={added} onExplore={toReel} price={PRICE} />
-      )}
+      {/* ── 0. Christmas: the six as a ribbon tree, the poster ─────── */}
+      {XMAS && <DiscoveryTreeHero onAdd={addToCart} added={added} onExplore={toReel} price={PRICE} />}
 
 
       {/* ── 1. The case ─────────────────────────────────────────── */}
