@@ -177,6 +177,7 @@ export default function CartPage({
   );
 
   const FREE_SHIPPING_THRESHOLD = 999;
+  const SHIPPING_FEE = 50; // below ₹999 (the Shiprocket checkout charges its own setting: keep them the same)
   const progressPercent = Math.min(
     100,
     subtotal > 0 ? (subtotal / FREE_SHIPPING_THRESHOLD) * 100 : 0,
@@ -188,7 +189,7 @@ export default function CartPage({
   const isFreeShippingUnlocked =
     subtotal >= FREE_SHIPPING_THRESHOLD && items.length > 0;
   const shippingCost =
-    items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : 100;
+    items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : SHIPPING_FEE;
   const offer = useMemo(() => bestOffer(items), [items]);
   // one discount per order: the biggest by default, or the customer's pick
   const [discountChoice, setDiscountChoice] = useDiscountChoice();
@@ -858,7 +859,7 @@ export default function CartPage({
                     {" "}
                     <span>Express Shipping</span>{" "}
                     <span className="font-bold text-[#6b1422]">
-                      {isFreeShippingUnlocked ? "FREE" : "₹ 100"}
+                      {isFreeShippingUnlocked ? "FREE" : `₹ ${SHIPPING_FEE}`}
                     </span>{" "}
                   </div>{" "}
                   <div className="flex justify-between border-t border-dashed border-[#111111]/10 pt-2 text-base font-bold text-[#111111]">

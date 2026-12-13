@@ -348,6 +348,7 @@ export default function CartDrawer({
   }, [isOpen]);
 
   const FREE_SHIPPING_THRESHOLD = 999;
+  const SHIPPING_FEE = 50; // below ₹999 (the Shiprocket checkout charges its own setting: keep them the same)
   const progressPercent = Math.min(
     100,
     subtotal > 0 ? (subtotal / FREE_SHIPPING_THRESHOLD) * 100 : 0,
@@ -359,7 +360,7 @@ export default function CartDrawer({
   const isFreeShippingUnlocked =
     subtotal >= FREE_SHIPPING_THRESHOLD && items.length > 0;
   const shippingCost =
-    items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : 100;
+    items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : SHIPPING_FEE;
   // Christmas offers don't add to a coupon: whichever saves more applies
   const offer = useMemo(() => bestOffer(items), [items]);
   // one discount per order: the biggest by default, or the customer's pick
@@ -1345,7 +1346,7 @@ export default function CartDrawer({
                     }}
                   >
                     {" "}
-                    ₹100
+                    ₹{SHIPPING_FEE}
                   </span>
                 )}
               </div>{" "}
