@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { DrawnRule, KineticText } from "../editorial/home/Kinetic";
 import { ALL_PERFUMES } from "../data/perfumes";
+import { scrollingNow } from "../utils/quiet";
 
 export interface ReelProduct {
   id: string;
@@ -238,8 +239,33 @@ export default function WatchAndBuy({
     const inView = new Set<number>();
     let sectionOn = false;
 
+    // Starting a video (building its player) is heavy: it waits for a pause
+    // in the scrolling, then they come in one after another. Pausing doesn't
+    // wait.
+    let timer = 0;
+    const going = new Set<number>();
     const commit = () => {
-      const next = sectionOn ? new Set(inView) : new Set<number>();
+      window.clearTimeout(timer);
+      const want = sectionOn ? inView : new Set<number>();
+      let changed = false;
+      for (const i of [...going])
+        if (!want.has(i)) {
+          going.delete(i);
+          changed = true;
+        }
+      if (changed) show();
+      const add = () => {
+        if (scrollingNow()) return void (timer = window.setTimeout(add, 120));
+        const i = [...want].find((x) => !going.has(x));
+        if (i === undefined) return;
+        going.add(i);
+        show();
+        timer = window.setTimeout(add, 90);
+      };
+      add();
+    };
+    const show = () => {
+      const next = new Set(going);
       setActiveVideoIndexes((prev) =>
         prev.size === next.size && [...next].every((i) => prev.has(i))
           ? prev
@@ -291,6 +317,7 @@ export default function WatchAndBuy({
     if (section) sectionIO.observe(section);
 
     return () => {
+      window.clearTimeout(timer);
       cardIO.disconnect();
       sectionIO.disconnect();
     };
@@ -540,10 +567,10 @@ export default function WatchAndBuy({
                     style={{ width: `${cardWidth}px` }}
                   >
                     {" "}
-                    {/* Video Card - AUTOPLAY MUTED DIRECTLY ON LANDING PAGE */}
+                    {/* Video Card - AUTOPLAY MUTED DIRECTLY ON LANDING PAGE. Square corners on purpose: clipping eleven clips to a radius froze the first scroll on laptops for 0.3s. */}
                     <div
                       onClick={() => setActiveReelIndex(reelIndex)}
-                      className="on-dark relative overflow-hidden rounded-[4px] bg-black shadow-md border border-black/10 h-[270px] sm:h-[340px] group-hover:shadow-xl transition-all duration-300 cursor-pointer"
+                      className="on-dark relative overflow-hidden bg-black shadow-md border border-black/10 h-[270px] sm:h-[340px] group-hover:shadow-xl transition-all duration-300 cursor-pointer"
                       style={{ width: `${cardWidth}px` }}
                     >
                       {" "}
@@ -553,7 +580,7 @@ export default function WatchAndBuy({
                             if (el) videoEls.current.set(i, el);
                             else videoEls.current.delete(i);
                           }}
-                          src={reel.video}
+                          src={reel.video.replace("/watch/", "/watch/s/").split("?")[0] + "?v=1"}
                           poster={reel.thumb}
                           loop
                           muted

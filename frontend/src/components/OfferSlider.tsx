@@ -116,7 +116,7 @@ const CSS = `
 .os-copy p { margin:0 0 20px; font-size: clamp(13px, 1.15vw, 16px); line-height:1.5; color: rgba(255,255,255,.85); max-width: 40ch; }
 .os-cta { display:inline-flex; align-items:center; gap:10px; padding: 14px 24px; border-radius:999px; border:0; cursor:pointer;
   font-size: 13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#1a1206;
-  background: linear-gradient(90deg, #c9a24a, #f5d68a 50%, #c9a24a); background-size:200% 100%;
+  background: linear-gradient(90deg, #c9a24a, #f5d68a 50%, #c9a24a); position:relative; overflow:hidden;
   box-shadow: 0 10px 28px rgba(0,0,0,.35); transition: transform .2s; }
 .os-cta:hover { transform: translateY(-2px); }
 .os-cta span { transition: transform .2s; } .os-cta:hover span { transform: translateX(4px); }
@@ -124,20 +124,24 @@ const CSS = `
 .os-tag { position:absolute; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 36px); width: 74px; height: 74px; border-radius:50%;
   display:grid; place-items:center; text-align:center; font-size:10px; line-height:1.1; letter-spacing:.12em; text-transform:uppercase; font-weight:800;
   color:#1a1206; background: radial-gradient(circle at 35% 30%, #fff3c4, #d9b45a 60%, #a8822e); box-shadow: 0 8px 20px rgba(0,0,0,.35);
-  transform: rotate(12deg); animation: osSwing 3s ease-in-out infinite; }
+  transform: rotate(12deg); }
+.os-slide.on .os-tag { animation: osSwing 3s ease-in-out infinite; }
 @media (max-width: 767px) { .os-tag { display:none; } }
 .os-dots { position:absolute; z-index:3; left:50%; bottom: 16px; transform:translateX(-50%); display:flex; gap:8px; }
 .os-dots button { position:relative; width: 26px; height: 4px; min-width:0 !important; min-height:0 !important; box-sizing:content-box; border-radius: 4px; border:0; padding:0; cursor:pointer; overflow:hidden; background: rgba(255,255,255,.35); }
 .os-dots button.on { width: 46px; background: rgba(255,255,255,.35); }
 .os-dots i { position:absolute; inset:0; background:#f5d68a; transform-origin:left; animation: osBar 6s linear both; }
 .os-arrow { position:absolute; z-index:3; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.3);
-  background: rgba(0,0,0,.25); color:#fff; font-size:24px; line-height:1; cursor:pointer; backdrop-filter: blur(6px); }
+  background: rgba(0,0,0,.45); color:#fff; font-size:24px; line-height:1; cursor:pointer; }
 .os-arrow.l { left: 14px; } .os-arrow.r { right: 14px; }
 @media (max-width: 767px) { .os-arrow { display:none; } }
 @keyframes osZoom { from { transform: scale(1.03); } to { transform: scale(1); } }
 @keyframes osUp { to { opacity:1; transform:none; } }
-@keyframes osShine { to { background-position: -200% 0; } }
-.os-slide.on .os-cta { animation: osShine 3.5s linear infinite; }
+/* the glint is its own strip sliding across, so the button is never repainted */
+.os-cta::after { content:''; position:absolute; inset:0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-110%); }
+.os-slide.on .os-cta::after { animation: osShine 3.5s ease-in-out infinite; }
+@keyframes osShine { 0%,35% { transform: translateX(-110%); } 80%,100% { transform: translateX(110%); } }
+.os-lead:not(.on) :is(.gift,.stamp) { animation: none; }
 @keyframes osBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes osSwing { 0%,100% { transform: rotate(12deg); } 50% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .os * { animation: none !important; } .os-copy > * { opacity:1; transform:none; } }

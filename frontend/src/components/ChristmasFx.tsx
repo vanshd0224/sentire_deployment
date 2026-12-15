@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 /**
  * Christmas, all over the site (mounted only in season):
@@ -10,64 +10,6 @@ import { useEffect, useRef } from "react";
  * runs for visitors who ask for reduced motion.
  */
 export default function ChristmasFx() {
-  const canvas = useRef<HTMLCanvasElement | null>(null);
-
-  // ── snowfall ──
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    const dpr = 1; // soft dots: full resolution buys nothing but cost
-    let w = 0, h = 0, raf = 0;
-    const flakes: { x: number; y: number; r: number; s: number; d: number; a: number }[] = [];
-    const size = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      c.width = w * dpr;
-      c.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = w < 768 ? 14 : 32;
-      flakes.length = 0;
-      for (let i = 0; i < n; i++) {
-        flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 1.9, s: 14 + Math.random() * 26, d: Math.random() * 6, a: 0.25 + Math.random() * 0.4 });
-      }
-    };
-    size();
-    window.addEventListener("resize", size);
-    let last = performance.now();
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (document.hidden || now - last < 32) return; // ~30 fps is plenty for snow
-      const dt = Math.min(0.08, (now - last) / 1000);
-      last = now;
-      ctx.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        f.y += f.s * dt;
-        f.x += Math.sin(now / 1100 + f.d) * 10 * dt;
-        if (f.y > h + 4) {
-          f.y = -4;
-          f.x = Math.random() * w;
-        }
-        // a soft grey rim so a flake still shows on the paper-white pages
-        ctx.globalAlpha = f.a;
-        ctx.fillStyle = "rgba(150,170,200,0.55)";
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r + 0.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", size);
-    };
-  }, []);
-
   // ── sparkle trail (mouse only) ──
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
@@ -153,13 +95,32 @@ export default function ChristmasFx() {
   }, []);
 
   return (
-    <canvas
-      ref={canvas}
-      aria-hidden
-      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 45 }}
-    />
+    <div className="xsnow" aria-hidden>
+      <style>{SNOW}</style>
+      <i />
+      <i />
+    </div>
   );
 }
+
+/** A tile of soft flakes: [x, y, radius, opacity] in a 400 x 520 box. */
+const tile = (flakes: number[][]) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='520'>${flakes
+      .map(([x, y, r, o]) => `<g opacity='${o}'><circle cx='${x}' cy='${y}' r='${r + 0.6}' fill='#96aac8' opacity='.55'/><circle cx='${x}' cy='${y}' r='${r}' fill='#fff'/></g>`)
+      .join("")}</svg>`,
+  )}")`;
+// Two sheets of flakes sliding down at different speeds. They move by exactly
+// one tile and start over, so the GPU plays them and the page does nothing.
+const SNOW = `
+.xsnow { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:45; contain:strict; }
+.xsnow i { position:absolute; left:-20px; right:-20px; top:-520px; bottom:0; animation: xsnow 26s linear infinite; }
+.xsnow i:nth-child(1) { background-image:${tile([[40, 60, 2.2, 0.6], [170, 210, 1.6, 0.5], [300, 110, 2.5, 0.55], [350, 400, 1.8, 0.5], [95, 440, 2.3, 0.6], [230, 345, 1.4, 0.45]])}; }
+.xsnow i:nth-child(2) { background-image:${tile([[120, 130, 1, 0.45], [260, 60, 1.2, 0.4], [370, 260, 1, 0.45], [30, 300, 1.2, 0.4], [200, 470, 1, 0.45]])}; animation-duration:41s; }
+@keyframes xsnow { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,520px,0); } }
+@media (max-width:767px) { .xsnow i:nth-child(2) { display:none; } }
+@media (prefers-reduced-motion:reduce) { .xsnow { display:none; } }
+`;
 
 const GIFT =
   '<svg viewBox="0 0 40 40" width="34" height="34"><rect x="6" y="16" width="28" height="20" rx="2" fill="#c8102e"/><rect x="4" y="11" width="32" height="7" rx="1.5" fill="#e0213f"/><rect x="18" y="11" width="4" height="25" fill="#f3cf73"/><path d="M20 11c-3-7-11-7-10-1 .6 3 6 2 10 1Zm0 0c3-7 11-7 10-1-.6 3-6 2-10 1Z" fill="#f3cf73"/></svg>';

@@ -228,7 +228,7 @@
       }
     </style>
   </head>
-  <body class="bg-[#050505] text-[#f2f2f0] antialiased selection:bg-[#6b1422]/30 selection:text-[#6b1422]">
+  <body class="bg-[#050505] text-[#f2f2f0] antialiased">
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=4305047443093499&ev=PageView&noscript=1" /></noscript>
     <div id="root" style="background-color: #050505; min-height: 100vh;"></div>
     <script type="module"  src="/src/main.tsx"></script>
@@ -655,8 +655,15 @@
     // on the home page it waits below the hero: at the top it sat on the
     // hero's button (worst in Instagram's browser, where text is enlarged)
     var home = location.pathname === '/';
-    var syncTop = function() { suite.classList.toggle('at-top', home && location.pathname === '/' && window.scrollY < 240); };
+    // (an observer tells us when the top has gone by: reading scrollY on
+    // every scroll event made the browser lay the page out again each time)
+    var atTop = window.scrollY < 240;
+    var syncTop = function() { suite.classList.toggle('at-top', home && location.pathname === '/' && atTop); };
     syncTop();
+    var mark = document.createElement('div');
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:240px;pointer-events:none;visibility:hidden';
+    document.body.appendChild(mark);
+    new IntersectionObserver(function(e) { atTop = e[e.length - 1].isIntersecting; syncTop(); }).observe(mark);
     window.addEventListener('popstate', syncTop);
     window.addEventListener('scroll', function() {
       syncTop();

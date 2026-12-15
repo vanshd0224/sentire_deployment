@@ -131,7 +131,8 @@ export default function HeroRing({
     });
     ro.observe(el);
     ro.observe(document.body); // sections above changing height move it
-    const onScroll = () => onProgress.current(Math.min(1, Math.max(0, (window.scrollY - top) / h)));
+    // (reading scrollY can force a layout: not while it is off screen)
+    const onScroll = () => s.current.visible && onProgress.current(Math.min(1, Math.max(0, (window.scrollY - top) / h)));
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       ro.disconnect();
@@ -220,10 +221,7 @@ export default function HeroRing({
 
   function kick() {
     const st = s.current;
-    if (st.running || !st.visible) {
-      if (!st.running) render();
-      return;
-    }
+    if (st.running || !st.visible) return;
     window.clearTimeout(st.timer);
     st.running = true;
     st.raf = requestAnimationFrame(tick);
@@ -330,11 +328,13 @@ export default function HeroRing({
         <div
           key={bt.id}
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[42%] h-[120px] w-[140px] transition-opacity duration-[1100ms] will-change-[opacity]"
+          className="pointer-events-none absolute left-1/2 top-[42%] h-[120px] w-[140px] will-change-[opacity]"
           style={{
             background: `radial-gradient(closest-side, ${bt.glow}, transparent)`,
             transform: "translate(-50%, -50%) scale(9)",
             opacity: i === active ? 0.5 : 0,
+            visibility: i === active ? "visible" : "hidden",
+            transition: i === active ? "opacity 1.1s ease" : "opacity 1.1s ease, visibility 0s 1.1s",
           }}
         />
       ))}

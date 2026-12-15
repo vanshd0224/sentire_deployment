@@ -1,5 +1,5 @@
-import { useEffect, type CSSProperties, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { type CSSProperties, type ReactNode } from "react";
+import { motion } from "framer-motion";
 import { EASE_OUT_EXPO, useMotionBudget } from "../motion";
 import { isChristmasSeason } from "../../config/season";
 
@@ -144,46 +144,10 @@ export function DriftWord({
 }
 
 /**
- * Leans its children in the direction you scroll, harder the faster you go,
- * and springs back when you stop. One transform on one element.
+ * Used to lean its children with the speed of the scroll. Skewing whole
+ * sections mid-scroll is what made the page feel unsteady, so it now just
+ * holds them.
  */
-export function ScrollLean({
-  children,
-  className = "",
-  max = 7,
-}: {
-  children: ReactNode;
-  className?: string;
-  max?: number;
-}) {
-  // Scroll speed from a passive listener (scrollY over time) — no layout
-  // reads, unlike framer's useScroll, which measured the page on resize.
-  const rich = useMotionBudget();
-  const lean = useMotionValue(0);
-  const skewX = useSpring(lean, { stiffness: 260, damping: 40 });
-  useEffect(() => {
-    if (!rich) return;
-    let lastY = window.scrollY;
-    let lastT = performance.now();
-    let rest = 0;
-    const onScroll = () => {
-      const now = performance.now();
-      const v = ((window.scrollY - lastY) / Math.max(8, now - lastT)) * 1000; // px/s
-      lastY = window.scrollY;
-      lastT = now;
-      lean.set(Math.max(-max, Math.min(max, (-v / 2500) * max)));
-      window.clearTimeout(rest);
-      rest = window.setTimeout(() => lean.set(0), 90);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(rest);
-    };
-  }, [rich, max, lean]);
-  return (
-    <motion.div className={className} style={{ skewX: rich ? skewX : 0 }}>
-      {children}
-    </motion.div>
-  );
+export function ScrollLean({ children, className = "" }: { children: ReactNode; className?: string; max?: number }) {
+  return <div className={className}>{children}</div>;
 }

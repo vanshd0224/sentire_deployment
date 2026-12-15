@@ -56,7 +56,7 @@ if (typeof window !== "undefined") {
     if (loaded) return;
     loaded = true;
     window.removeEventListener("scroll", markScroll);
-    window.removeEventListener("pointerdown", loadPixel);
+    window.removeEventListener("click", loadPixel);
     const t = document.createElement("script");
     t.async = true;
     t.src = "https://connect.facebook.net/en_US/fbevents.js";
@@ -68,7 +68,7 @@ if (typeof window !== "undefined") {
   const whenQuiet = (attempt = 0) => {
     if (loaded) return;
     // still scrolling, and we haven't been waiting too long: try again later
-    if (performance.now() - lastScroll < 1500 && attempt < 12) {
+    if (performance.now() - lastScroll < 1500 && attempt < 5) {
       window.setTimeout(() => whenQuiet(attempt + 1), 1200);
       return;
     }
@@ -76,22 +76,21 @@ if (typeof window !== "undefined") {
   };
   // The home hero animates continuously, and evaluating the pixel (~1s of
   // main thread on a mid-range phone) visibly stalled it whenever it landed.
-  // There it loads on the visitor's first interaction — a scroll, tap or key
-  // (the tap listener is below) — or after 15s, whichever is first; the
-  // queued PageView is sent the moment it loads.
+  // There it loads in the first pause after the visitor scrolls, on a tap or
+  // key, or after 15s, whichever is first; the queued PageView is sent the
+  // moment it loads.
   if (window.location.pathname === "/") {
-    const soon = () => whenQuiet(12);
+    const soon = () => whenQuiet();
     window.addEventListener("scroll", soon, { once: true, passive: true });
     window.addEventListener("keydown", soon, { once: true });
     window.setTimeout(soon, 15000);
   } else {
     window.setTimeout(() => whenQuiet(), 1800);
   }
-  // a tap is itself a pause in scrolling, so it's a safe moment
-  window.addEventListener("pointerdown", loadPixel, {
-    once: true,
-    passive: true,
-  });
+  // a tap is itself a pause in scrolling, so it's a safe moment ("click", not
+  // "pointerdown": every swipe starts with one of those, and loading there
+  // froze the very first scroll)
+  window.addEventListener("click", loadPixel, { once: true, passive: true });
 }
 
 createRoot(document.getElementById("root")!).render(

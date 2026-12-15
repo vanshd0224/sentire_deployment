@@ -172,7 +172,7 @@ export default function MobileMenu({
 }
 
 const CSS = `
-.mm-scrim { position:fixed; inset:0; background:rgba(5,8,18,.6); backdrop-filter: blur(6px); animation: mmFade .3s ease both; }
+.mm-scrim { position:fixed; inset:0; background:rgba(5,8,18,.72); animation: mmFade .3s ease both; }
 .mm-panel { position:relative; width:86%; max-width:380px; height:100%; overflow-y:auto; overflow-x:hidden;
   display:flex; flex-direction:column; gap:18px; padding: 22px 20px 26px;
   background: linear-gradient(180deg, #151517 0%, #0c0c0e 100%); color:#f3eee4;

@@ -141,10 +141,11 @@ export default function ChristmasDock({
           background: linear-gradient(180deg, #16306a 0%, #0c1b40 55%, #08132e 100%);
           box-shadow: 0 -6px 24px rgba(5,11,32,.35); }
         .xd-snow { position:absolute; left:0; right:0; top:-6px; height:11px; pointer-events:none; z-index:2;
-          filter: drop-shadow(0 1px 1px rgba(10,25,60,.35)); }
+ }
         .xd-snow svg { display:block; width:100%; height:100%; }
-        .xd-bulbs { position:absolute; left:4px; right:4px; top:6px; height:8px; display:flex; justify-content:space-between; pointer-events:none; z-index:2; }
-        .xd-bulbs i { width:5px; height:7px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; animation: xdTwinkle 2.2s ease-in-out infinite; }
+        .xd-bulbs { position:absolute; left:4px; right:4px; top:6px; height:8px; display:flex; justify-content:space-between; pointer-events:none; z-index:2; animation: xdTwinkle 2.2s ease-in-out infinite; }
+        .xd-bulbs + .xd-bulbs { animation-delay: -1.1s; }
+        .xd-bulbs i { width:5px; height:7px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; transition: opacity .3s; }
         @keyframes xdTwinkle { 0%,100% { opacity:1; } 50% { opacity:.35; } }
 
         .xd-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
@@ -185,7 +186,7 @@ export default function ChristmasDock({
 
         @media (prefers-reduced-motion: reduce) {
           .xd { transition:none; }
-          .xd-bulbs i, .xd-ball .orb, .xd-tab .pop, .xd-santa .eyes, .xd .snav-disc-box { animation:none !important; }
+          .xd-bulbs, .xd-ball .orb, .xd-tab .pop, .xd-santa .eyes, .xd .snav-disc-box { animation:none !important; }
         }
       `}</style>
 
@@ -212,12 +213,16 @@ export default function ChristmasDock({
             />
           </svg>
         </div>
-        <span className={`xd-bulbs${active ? " xd-dip" : ""}`} aria-hidden>
-          {Array.from({ length: 14 }, (_, i) => {
-            const c = BULBS[i % BULBS.length];
-            return <i key={i} style={{ background: c, boxShadow: `0 0 6px ${c}`, animationDelay: `${(i * 0.37) % 2.2}s` }} />;
-          })}
-        </span>
+        {[0, 1].map((turn) => (
+          <span key={turn} className="xd-bulbs" aria-hidden>
+            {Array.from({ length: 14 }, (_, i) => {
+              const c = BULBS[i % BULBS.length];
+              // out where the bar dips under Santa, and while it's the other string's turn
+              const off = i % 2 !== turn || (idx >= 0 && Math.abs(i / 13 - (idx + 0.5) / 5) < 0.105);
+              return <i key={i} style={{ background: c, boxShadow: `0 0 6px ${c}`, opacity: off ? 0 : 1 }} />;
+            })}
+          </span>
+        ))}
         <span className={`xd-ball${active ? "" : " is-off"}${lean ? ` lean-${lean}` : ""}`} aria-hidden>
           <span className="orb">
             <SantaFace />

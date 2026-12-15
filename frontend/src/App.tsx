@@ -19,6 +19,11 @@ const XMAS_HERO = isChristmasSeason();
 import { ScrollProgress } from "./editorial/home/CursorLabel";
 import RetailerBadges from "./components/RetailerBadges";
 import OpenTheBox from "./editorial/home/OpenTheBox";
+import { restOffscreen } from "./utils/restOffscreen";
+import { whenQuiet } from "./utils/quiet";
+
+/** The home page: its sections rest while they are off screen. */
+const homeRef = (el: HTMLElement | null) => (el ? restOffscreen(el) : undefined);
 import BestSellers from "./components/BestSellers";
 import NewArrivals from "./components/NewArrivals";
 import Newsletter from "./components/Newsletter";
@@ -125,24 +130,27 @@ export default function App() {
     img?: string;
   } | null>(null);
 
-  // Background preloader: Prefetch lazy component bundles shortly after initial mount
-  // so every single page transition is 0ms instant without any network wait or white screen!
+  // Fetch the other pages in the background so opening one is instant. One at
+  // a time, in the pauses: all twelve at once froze the page in the middle of
+  // the opening animation.
   useEffect(() => {
-    const preloaderTimer = setTimeout(() => {
-      import("./components/PerfumesPage");
-      import("./components/BestSellersPage");
-      import("./components/NewArrivalsPage");
-      import("./components/AboutPage");
-      import("./components/ByobPage");
-      import("./components/DiscoverySetPage");
-      import("./components/PersonalisationPage");
-      import("./components/CartPage");
-      import("./components/AccountPage");
-      import("./components/ClientServicesPage");
-      import("./components/TrackOrderPage");
-      import("./editorial/product/ProductPage");
-    }, 400);
-    return () => clearTimeout(preloaderTimer);
+    const t = setTimeout(() => {
+      whenQuiet(
+        () => void import("./components/PerfumesPage"),
+        () => void import("./components/BestSellersPage"),
+        () => void import("./components/NewArrivalsPage"),
+        () => void import("./components/AboutPage"),
+        () => void import("./components/ByobPage"),
+        () => void import("./components/DiscoverySetPage"),
+        () => void import("./components/PersonalisationPage"),
+        () => void import("./components/CartPage"),
+        () => void import("./components/AccountPage"),
+        () => void import("./components/ClientServicesPage"),
+        () => void import("./components/TrackOrderPage"),
+        () => void import("./editorial/product/ProductPage"),
+      );
+    }, 1500);
+    return () => clearTimeout(t);
   }, []);
 
   // a coupon entered or taken off can change which gifts are free
@@ -850,7 +858,7 @@ export default function App() {
             onOpenLoginModal={() => setIsAccountOpen(true)}
           />
         ) : (
-          <main>
+          <main ref={homeRef}>
             <ScrollProgress />
             {XMAS_HERO ? (
               <ChristmasHero

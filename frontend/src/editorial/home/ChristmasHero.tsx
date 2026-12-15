@@ -13,6 +13,9 @@ import type { PerfumeFilterOptions } from "../../components/Navbar";
  * The words and the night are there from the first paint; the scene plays
  * once the pictures are in, only while it is on screen, and every so often
  * Santa crosses again in the distance. Reduced motion shows the last frame.
+ *
+ * Every move is planned once and handed to the browser as Web Animations on
+ * transform and opacity, so the GPU plays it: no frame loop, no canvas.
  */
 
 const SLEIGH_AR = 482 / 1600; // height / width of /xmas/sleigh.webp
@@ -23,8 +26,6 @@ const MOUTH = 0.13; // the sack's opening, from its top, as a share of its heigh
 // left to right; Purple Oud, the exclusive, in the middle
 const FAN_IDS = ["calantha", "deep-crush", "mirai", "midnight", "herrlich", "purple-oud", "0809", "rich", "seductive", "personna", "white-oud"];
 
-type Particle = { el: HTMLSpanElement; x: number; y: number; vx: number; vy: number; g: number; age: number; life: number };
-
 export default function ChristmasHero({
   onNavigate,
 }: {
@@ -33,13 +34,13 @@ export default function ChristmasHero({
 }) {
   const reduce = usePrefersReducedMotion();
   const section = useRef<HTMLElement | null>(null);
-  const sleigh = useRef<HTMLImageElement | null>(null);
+  const sleigh = useRef<HTMLDivElement | null>(null);
   const word = useRef<HTMLDivElement | null>(null);
   const sackBox = useRef<HTMLDivElement | null>(null);
   const sackFall = useRef<HTMLDivElement | null>(null);
-  const sprayPuff = useRef<HTMLSpanElement | null>(null);
-  const fx = useRef<HTMLDivElement | null>(null);
-  const snow = useRef<HTMLCanvasElement | null>(null);
+  const wordIn = useRef<HTMLSpanElement | null>(null);
+  const spray = useRef<HTMLSpanElement | null>(null);
+  const thump = useRef<HTMLSpanElement | null>(null);
 
   const [phase, setPhase] = useState<"wait" | "fly" | "landed" | "open">("wait");
   const [written, setWritten] = useState(false);
@@ -94,283 +95,142 @@ export default function ChristmasHero({
     const sec = section.current;
     const sl = sleigh.current;
     const wm = word.current;
+    const wi = wordIn.current;
     const box = sackBox.current;
     const fall = sackFall.current;
-    const layer = fx.current;
-    const puff = sprayPuff.current;
-    if (!sec || !sl || !wm || !box || !fall || !layer || !puff) return;
+    const mist = spray.current;
+    const puff = thump.current;
+    const pic = sl?.querySelector("img");
+    if (!sec || !sl || !wm || !wi || !box || !fall || !mist || !puff || !pic) return;
 
-    if (reduce) {
-      wm.style.clipPath = "none";
+    const done = () => {
+      wm.style.transform = wi.style.transform = "none";
+      fall.style.opacity = "1";
       setWritten(true);
       setPhase("open");
+    };
+    if (reduce) {
+      done();
       return;
     }
 
-    // a pool of little spans: gold mist from the bottle, snow from the landing
-    const pool: Particle[] = [];
-    const free: HTMLSpanElement[] = [];
-    for (let i = 0, n = window.innerWidth < 768 ? 40 : 70; i < n; i++) {
-      const el = document.createElement("span");
-      el.className = "xh-p";
-      layer.appendChild(el);
-      free.push(el);
-    }
-    const emit = (x: number, y: number, kind: "gold" | "snow", vx: number, vy: number, g: number, life: number) => {
-      const el = free.pop();
-      if (!el) return;
-      el.dataset.kind = kind;
-      const s = kind === "gold" ? 2 + Math.random() * 4 : 3 + Math.random() * 5;
-      el.style.width = el.style.height = `${s}px`;
-      el.style.opacity = "1";
-      pool.push({ el, x, y, vx, vy, g, age: 0, life });
+    let visible = false;
+    let started = false;
+    const timers: number[] = [];
+    const after = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const films: Animation[] = [];
+    const play = (el: Element, frames: Keyframe[], o: KeyframeAnimationOptions) => {
+      const a = el.animate(frames, { easing: "linear", ...o });
+      films.push(a);
+      return a;
     };
 
-    let W = 0, H = 0, sw = 0, sh = 0, y0 = 0, wmL = 0, wmR = 0, sackCX = 0, sackTop = 0, sackH = 0;
-    const measure = () => {
+    const size = () => {
       const r = sec.getBoundingClientRect();
-      W = r.width;
-      H = r.height;
-      const isPhone = W < 768;
-      sw = isPhone ? Math.min(W * 0.98, 520) : Math.min(Math.max(W * 0.5, 560), 880);
-      sh = sw * SLEIGH_AR;
-      y0 = isPhone ? 16 : Math.max(18, H * 0.04);
-      sl.style.width = `${sw}px`;
-      const w = wm.getBoundingClientRect();
-      wmL = w.left - r.left;
-      wmR = w.right - r.left;
-      const b = box.getBoundingClientRect();
-      sackCX = b.left - r.left + b.width / 2;
-      sackTop = b.top - r.top;
-      sackH = b.height;
+      const isPhone = r.width < 768;
+      const w = isPhone ? Math.min(r.width * 0.98, 520) : Math.min(Math.max(r.width * 0.5, 560), 880);
+      sl.style.width = `${w}px`;
+      return { r, W: r.width, sw: w, sh: w * SLEIGH_AR, y0: isPhone ? 16 : Math.max(18, r.height * 0.04), isPhone };
     };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(sec);
-
-    let raf = 0, last = 0, t = 0;
-    let mode: "intro" | "ambient" | "idle" = "idle";
-    let T = 6;
-    let dropAt = -1, landed = false, sprayDone = false, startY = 0;
-    let visible = false, started = false, nextAmbient = 0;
-
-    const setSleigh = (x: number, y: number, s: number, rot: number) => {
-      sl.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${s})`;
+    /** Santa crosses from right to left, `s` his size. */
+    const cross = (g: ReturnType<typeof size>, s: number, y: number, ms: number, o: number) => {
+      const from = g.W + 30;
+      const to = -(g.sw * s + 30);
+      const a = play(
+        sl,
+        [
+          { transform: `translate3d(${from}px,${y}px,0) scale(${s})`, opacity: o },
+          { transform: `translate3d(${to}px,${y}px,0) scale(${s})`, opacity: o },
+        ],
+        { duration: ms },
+      );
+      sl.classList.add("is-on");
+      a.onfinish = () => {
+        sl.classList.remove("is-on");
+        after(s < 1 ? 18000 : 12000, again);
+      };
+      return (x: number) => ((from - x) / (from - to)) * ms; // when his left edge is at x
     };
-
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - (last || now)) / 1000);
-      last = now;
-      if (!visible) return;
-      t += dt;
-
-      // particles
-      for (let i = pool.length - 1; i >= 0; i--) {
-        const p = pool[i];
-        p.age += dt;
-        if (p.age >= p.life) {
-          p.el.style.opacity = "0";
-          free.push(p.el);
-          pool.splice(i, 1);
-          continue;
-        }
-        p.vy += p.g * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
-        p.el.style.opacity = String(1 - p.age / p.life);
-      }
-
-      if (mode === "idle") {
-        if (!pool.length && performance.now() > nextAmbient && nextAmbient) startAmbient();
-        return;
-      }
-
-      const amb = mode === "ambient";
-      const s = amb ? 0.42 : 1;
-      const p = Math.min(1, t / T);
-      const width = sw * s;
-      const x = W + 30 - (W + width + 60) * p;
-      const bob = Math.sin(t * 5.2) * (amb ? 2 : 5);
-      const y = (amb ? y0 * 0.6 : y0) + bob;
-      sl.style.opacity = amb ? "0.85" : "1";
-      setSleigh(x, y, s, Math.sin(t * 5.2 + 1) * 0.8);
-
-      if (!amb) {
-        // the spray writes SENTIRE right behind the bottle
-        const nx = x + NOZZLE.x * sw;
-        const ny = y + NOZZLE.y * sh;
-        const spraying = nx < wmR + 40 && nx > wmL - 40;
-        if (!sprayDone) {
-          const reveal = Math.min(1, Math.max(0, (nx - wmL) / (wmR - wmL)));
-          wm.style.clipPath = `inset(-30% 0 -30% ${reveal * 100}%)`;
-          if (nx <= wmL) {
-            sprayDone = true;
-            wm.style.clipPath = "none";
-            setWritten(true);
-          }
-        }
-        puff.style.opacity = spraying ? "1" : "0";
-        puff.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
-        if (spraying) {
-          for (let k = 0; k < 2; k++) {
-            emit(nx, ny, "gold", 30 + Math.random() * 90, -10 + Math.random() * 50, 14, 0.9 + Math.random() * 0.9);
-          }
-        }
-
-        // the drop, when the back of the sleigh is over the sack
-        const rearX = x + REAR.x * sw;
-        if (dropAt < 0 && (rearX <= sackCX || p >= 0.9)) {
-          dropAt = t;
-          startY = y + REAR.y * sh - sackTop;
-          setPhase("fly");
-        }
-        if (dropAt >= 0 && !landed) {
-          const u = Math.min(1, (t - dropAt) / 0.85);
-          const e = u * u; // gravity
-          const dy = startY * (1 - e);
-          const sc = 0.4 + 0.6 * e;
-          const rot = -24 * (1 - e) + Math.sin(u * Math.PI) * 10;
-          fall.style.opacity = "1";
-          fall.style.transform = `translate3d(0, ${dy}px, 0) rotate(${rot}deg) scale(${sc})`;
-          if (u >= 1) {
-            landed = true;
-            fall.style.transform = "";
-            fall.classList.add("is-landed");
-            const gy = sackTop + sackH * 0.96;
-            for (let k = 0; k < 26; k++) {
-              const dir = k % 2 ? 1 : -1;
-              emit(sackCX + dir * (sackH * 0.2 + Math.random() * sackH * 0.2), gy, "snow",
-                dir * (40 + Math.random() * 140), -(60 + Math.random() * 120), 260, 0.8 + Math.random() * 0.5);
-            }
-            setPhase("landed");
-            window.setTimeout(() => setPhase("open"), 420);
-          }
-        }
-      }
-
-      if (p >= 1 && (amb || landed)) {
-        sl.style.opacity = "0";
-        puff.style.opacity = "0";
-        mode = "idle";
-        nextAmbient = performance.now() + (amb ? 18000 : 12000);
-      }
+    const again = () => {
+      if (!visible || document.hidden) return void after(6000, again);
+      const g = size();
+      cross(g, 0.42, g.y0 * 0.6, g.isPhone ? 7000 : 9000, 0.85);
     };
 
-    const startIntro = () => {
-      if (started) return;
+    const intro = () => {
       started = true;
-      measure();
-      fall.style.opacity = "0";
-      wm.style.clipPath = "inset(-30% 0 -30% 100%)";
-      mode = "intro";
-      T = W < 768 ? 4.8 : 6.4;
-      t = 0;
-      raf = requestAnimationFrame(frame);
-    };
-    const startAmbient = () => {
-      measure();
-      mode = "ambient";
-      T = W < 768 ? 7 : 9;
-      t = 0;
+      const g = size();
+      const ms = g.isPhone ? 4800 : 6400;
+      const when = cross(g, 1, g.y0, ms, 1);
+
+      // the spray writes the words right behind the bottle: the window slides
+      // in from the right while its contents slide back by as much
+      const w = (wm.parentElement ?? wm).getBoundingClientRect(); // (the window itself starts shifted)
+      const a = when(w.right - g.r.left - NOZZLE.x * g.sw);
+      const b = when(w.left - g.r.left - NOZZLE.x * g.sw);
+      play(wm, [{ transform: "translateX(100%)" }, { transform: "none" }], { delay: a, duration: b - a, fill: "both" }).onfinish = () => setWritten(true);
+      play(wi, [{ transform: "translateX(-100%)" }, { transform: "none" }], { delay: a, duration: b - a, fill: "both" });
+      play(mist, [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { delay: a - 120, duration: b - a + 300, fill: "both" });
+
+      // the drop, when the back of the sleigh is over the sack
+      const k = box.getBoundingClientRect();
+      const cx = k.left - g.r.left + k.width / 2;
+      const drop = Math.min(when(cx - REAR.x * g.sw), ms * 0.9);
+      const high = g.y0 + REAR.y * g.sh - (k.top - g.r.top);
+      const FALL = 850;
+      const frames: Keyframe[] = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        const e = u * u; // gravity
+        frames.push({
+          opacity: 1,
+          transform: `translate3d(0,${(high * (1 - e)).toFixed(1)}px,0) rotate(${(-24 * (1 - e) + Math.sin(u * Math.PI) * 10).toFixed(2)}deg) scale(${(0.4 + 0.6 * e).toFixed(3)})`,
+        });
+      }
+      const f = play(fall, frames, { delay: drop, duration: FALL });
+      f.onfinish = () => {
+        fall.style.opacity = "1";
+        fall.classList.add("is-landed");
+        play(puff, [{ transform: "translate(-50%,0) scale(.35,.2)", opacity: 1 }, { transform: "translate(-50%,-26%) scale(1.15,1)", opacity: 0.9, offset: 0.45 }, { transform: "translate(-50%,10%) scale(1.5,.9)", opacity: 0 }], { duration: 950, easing: "cubic-bezier(.15,.7,.4,1)" });
+        setPhase("landed");
+        after(420, () => setPhase("open"));
+      };
     };
 
-    // play once the sleigh and the sack have loaded and the hero is in view
-    const ready = () => sl.complete && sl.naturalWidth > 0;
-    let readyTimer = 0;
+    // play once the sleigh has loaded and decoded, and the hero is in view
     const tryStart = () => {
       if (started || !visible) return;
-      if (ready()) startIntro();
-      else readyTimer = window.setTimeout(tryStart, 150);
+      if (!pic.complete || !pic.naturalWidth) return void after(150, tryStart);
+      started = true;
+      const go = () => intro();
+      pic.decode ? pic.decode().then(go, go) : go();
     };
     let fallback = 0;
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        if (visible) {
-          tryStart();
-          // slow connection: don't leave an empty stage, show the last frame
-          if (!fallback) {
-            fallback = window.setTimeout(() => {
-              if (started) return;
-              started = true;
-              wm.style.clipPath = "none";
-              fall.style.opacity = "1";
-              setWritten(true);
-              setPhase("open");
-            }, 7000);
-          }
-        }
+        if (!visible) return;
+        tryStart();
+        // slow connection: don't leave an empty stage, show the last frame
+        fallback ||= window.setTimeout(() => {
+          if (started) return;
+          started = true;
+          done();
+        }, 7000);
       },
       { threshold: 0.25 },
     );
     io.observe(sec);
-    sl.addEventListener("load", tryStart);
 
     return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(readyTimer);
+      timers.forEach(clearTimeout);
       clearTimeout(fallback);
-      io.disconnect();
-      ro.disconnect();
-      sl.removeEventListener("load", tryStart);
-      layer.querySelectorAll(".xh-p").forEach((n) => n.remove());
-    };
-  }, [reduce]);
-
-  // ── falling snow ─────────────────────────────────────────────────────
-  useEffect(() => {
-    const c = snow.current;
-    const sec = section.current;
-    if (!c || !sec || reduce || window.innerWidth < 768) return;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    let w = 0, h = 0, raf = 0, on = true;
-    const dpr = 1;
-    const flakes: { x: number; y: number; r: number; s: number; d: number }[] = [];
-    const size = () => {
-      w = sec.clientWidth;
-      h = sec.clientHeight;
-      c.width = w * dpr;
-      c.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = w < 768 ? 30 : 70;
-      flakes.length = 0;
-      for (let i = 0; i < n; i++) {
-        flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 2.2, s: 18 + Math.random() * 40, d: Math.random() * 6 });
-      }
-    };
-    size();
-    const ro = new ResizeObserver(size);
-    ro.observe(sec);
-    let last = performance.now();
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (!on || document.hidden || now - last < 32) return;
-      const dt = Math.min(0.08, (now - last) / 1000);
-      last = now;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      for (const f of flakes) {
-        f.y += f.s * dt;
-        f.x += Math.sin((now / 1000 + f.d) * 0.9) * 12 * dt;
-        if (f.y > h + 4) {
-          f.y = -4;
-          f.x = Math.random() * w;
-        }
-        ctx.globalAlpha = 0.35 + f.r / 4;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    const io = new IntersectionObserver(([e]) => (on = e.isIntersecting));
-    io.observe(sec);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
+      films.forEach((a) => {
+        a.onfinish = null;
+        a.cancel();
+      });
+      sl.classList.remove("is-on");
+      fall.classList.remove("is-landed");
       io.disconnect();
     };
   }, [reduce]);
@@ -401,24 +261,39 @@ export default function ChristmasHero({
         @media (max-width: 767px) { .xh-shade { background: linear-gradient(180deg, rgba(5,11,32,.25) 0%, rgba(5,11,32,.55) 18%, rgba(5,11,32,.35) 52%, rgba(5,11,32,0) 70%); } }
         .xh-mist { position:absolute; left:-20%; width:140%; top:8%; opacity:.28; pointer-events:none;
           -webkit-mask-image: radial-gradient(ellipse 50% 45% at 50% 50%, #000 30%, transparent 100%);
-          mask-image: radial-gradient(ellipse 50% 45% at 50% 50%, #000 30%, transparent 100%);
-          animation: xhMist 60s ease-in-out infinite alternate; }
-        @keyframes xhMist { to { transform: translateX(12%); } }
-        .xh-snow { position:absolute; inset:0; pointer-events:none; z-index:5; }
+          mask-image: radial-gradient(ellipse 50% 45% at 50% 50%, #000 30%, transparent 100%); }
 
-        .xh-sleigh { position:absolute; left:0; top:0; z-index:4; transform-origin: 0 0; opacity:0; pointer-events:none;
-          will-change: transform; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
-        .xh-puff { position:absolute; left:0; top:0; z-index:4; width:70px; height:70px; margin:-35px 0 0 -10px; border-radius:50%;
-          pointer-events:none; opacity:0; transition: opacity .3s ease;
-          background: radial-gradient(circle, rgba(255,236,170,.75) 0%, rgba(255,220,140,.25) 35%, transparent 70%); }
-        .xh-fx { position:absolute; inset:0; z-index:4; pointer-events:none; }
-        .xh-p { position:absolute; left:0; top:0; border-radius:50%; opacity:0; }
-        .xh-p[data-kind="gold"] { background:#ffe39a; box-shadow: 0 0 8px 2px rgba(255,205,110,.75); }
-        .xh-p[data-kind="snow"] { background:#fff; box-shadow: 0 0 6px rgba(255,255,255,.8); }
+        .xh-sleigh { position:absolute; left:0; top:0; z-index:4; transform-origin: 0 0; visibility:hidden; pointer-events:none; }
+        .xh-sleigh.is-on { visibility:visible; }
+        .xh-sleigh > div { animation: xhBobSl .6s ease-in-out infinite alternate; animation-play-state: paused; }
+        .xh-sleigh.is-on > div { animation-play-state: running; }
+        @keyframes xhBobSl { from { transform: translate3d(0,-5px,0) rotate(-.7deg); } to { transform: translate3d(0,5px,0) rotate(.7deg); } }
+        .xh-sleigh img { display:block; width:100%; height:auto; }
+        /* gold mist trailing from the bottle he holds up */
+        .xh-spray { position:absolute; left:${NOZZLE.x * 100}%; top:${NOZZLE.y * 100}%; width:0; height:0; opacity:0; }
+        .xh-spray::before { content:''; position:absolute; left:-54px; top:-42px; width:236px; height:92px;
+          background: radial-gradient(ellipse 76% 54% at 24% 45%, rgba(255,232,160,.85) 0%, rgba(255,214,130,.3) 32%, transparent 70%);
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%); mask-image: linear-gradient(90deg, transparent, #000 25%); }
+        .xh-spray i { position:absolute; left:0; top:0; width:3px; height:3px; border-radius:50%; background:#ffe9ad; opacity:0;
+          box-shadow: 14px -9px 0 1px #ffe39a, 26px 7px #fff2c4, 41px -15px 0 1px #ffd877, 52px 11px 0 .5px #ffe39a, 67px -4px #fff2c4, 78px 19px 0 1px #ffd877,
+            93px -13px 0 .5px #ffe39a, 106px 8px #ffe9ad, 118px 24px 0 1px #ffd877, 131px -3px #fff2c4, 34px 20px #ffe9ad, 60px 27px 0 .5px #ffe39a, 88px 33px #ffd877; }
+        .xh-sleigh.is-on .xh-spray i { animation: xhSpark .9s linear infinite; }
+        .xh-sleigh.is-on .xh-spray i + i { animation-delay: -.45s; }
+        @keyframes xhSpark { 0% { transform: translate3d(0,0,0) scale(.4); opacity:0; } 20% { opacity:1; } 100% { transform: translate3d(46px,20px,0) scale(1.25); opacity:0; } }
+        /* the snow it throws up when it lands */
+        .xh-thump { position:absolute; left:50%; bottom:-6%; width:210%; height:46%; opacity:0; pointer-events:none;
+          background: radial-gradient(circle at 12% 70%, #fff 0 2.5px, transparent 3.5px), radial-gradient(circle at 22% 38%, #fff 0 3px, transparent 4px),
+            radial-gradient(circle at 31% 64%, #fff 0 2px, transparent 3px), radial-gradient(circle at 40% 26%, #fff 0 2px, transparent 3px),
+            radial-gradient(circle at 60% 30%, #fff 0 3px, transparent 4px), radial-gradient(circle at 69% 60%, #fff 0 2.5px, transparent 3.5px),
+            radial-gradient(circle at 79% 36%, #fff 0 2px, transparent 3px), radial-gradient(circle at 90% 68%, #fff 0 3px, transparent 4px),
+            radial-gradient(ellipse 50% 42% at 50% 88%, rgba(255,255,255,.75), transparent); }
 
-        .xh-word { position:absolute; left:50%; transform:translateX(-50%); z-index:3; pointer-events:none; aspect-ratio: 795 / 115;
-          filter: drop-shadow(0 0 14px rgba(255,214,120,.5)); clip-path: inset(-30% 0 -30% 100%); }
-        .xh-word { container-type: inline-size; }
+        /* a window that slides in, its contents sliding back: the words appear where they stand */
+        .xh-sign { position:absolute; left:50%; transform:translateX(-50%); z-index:3; pointer-events:none; aspect-ratio: 795 / 115; }
+        .xh-word { position:absolute; inset:-30px 0; overflow:hidden; transform: translateX(100%); }
+        .xh-word-in { position:absolute; inset:30px 0; display:block; transform: translateX(-100%);
+          background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,206,110,.2), transparent); }
+        .xh-word-in { container-type: inline-size; }
         .xh-logo { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:nowrap;
           font-family: var(--font-display); font-weight: 800; font-size: 12.5cqw; line-height:1.15; letter-spacing: .02em; text-transform: uppercase; }
         .xh-logo em { font-style:normal; padding: 0 .04em;
@@ -426,7 +301,6 @@ export default function ChristmasHero({
         .xh-logo i { font-style:normal; display:inline-block; width:.42em; height:.42em; margin: 0 .3em .06em 0; border-radius:50%;
           background:#ff3b3b; box-shadow: 0 0 0 .08em rgba(255,59,59,.25), 0 0 .35em #ff3b3b; animation: xhLive 1.2s ease-in-out infinite; }
         @keyframes xhLive { 50% { opacity:.35; transform: scale(.8); } }
-        .xh-word.is-written { filter: drop-shadow(0 0 16px rgba(255,214,120,.55)); }
 
         .xh-copy h1 { font-family: var(--font-display); letter-spacing: -0.03em; color:#fbf6ec; }
         .xh-copy h1 .l1 { display:block; font-weight: 700; }
@@ -443,7 +317,7 @@ export default function ChristmasHero({
           background: rgba(179,18,43,.85); color:#fff3d6; letter-spacing:.04em; }
 
         .xh-stage { position:absolute; z-index:3; }
-        .xh-sack-fall { position:absolute; inset:0; transform-origin: 50% 100%; opacity:0; will-change: transform; }
+        .xh-sack-fall { position:absolute; inset:0; transform-origin: 50% 100%; opacity:0; }
         .xh-sack-fall.is-landed { animation: xhSquash .55s cubic-bezier(.3,1.6,.5,1); }
         @keyframes xhSquash { 0% { transform: scale(1.12,.84); } 55% { transform: scale(.95,1.06); } 100% { transform: none; } }
         .xh-sack-fall img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition: opacity .5s ease; }
@@ -473,7 +347,7 @@ export default function ChristmasHero({
         .xh[data-phase="open"] .xh-hint { opacity:1; }
 
         @media (prefers-reduced-motion: reduce) {
-          .xh-mist, .xh-bottle .bob, .xh-word.is-written, .xh-glow { animation:none !important; }
+          .xh-bottle .bob, .xh-glow { animation:none !important; }
           .xh-bottle { transition:none; }
           .xh-sack-fall { opacity:1; }
         }
@@ -499,21 +373,31 @@ export default function ChristmasHero({
 
       {/* SALE IS LIVE, written in the sky, with the time left */}
       <div
-        ref={word}
-        className={`xh-word${written ? " is-written" : ""}`}
+        className="xh-sign"
+        data-written={written || undefined}
         style={{ top: phone ? 46 : "8%", width: phone ? "min(84vw, 330px)" : "clamp(420px, 50vw, 740px)" }}
         aria-hidden
       >
-        <span className="xh-logo">
-          <i aria-hidden />
-          <em>Sale is live</em>
-        </span>
+        <div ref={word} className="xh-word">
+          <span ref={wordIn} className="xh-word-in">
+            <span className="xh-logo">
+              <i aria-hidden />
+              <em>Sale is live</em>
+            </span>
+          </span>
+        </div>
         <SaleTimer />
       </div>
 
-      <img ref={sleigh} src="/xmas/sleigh.webp" alt="" className="xh-sleigh" decoding="async" aria-hidden />
-      <span ref={sprayPuff} className="xh-puff" aria-hidden />
-      <div ref={fx} className="xh-fx" aria-hidden />
+      <div ref={sleigh} className="xh-sleigh" aria-hidden>
+        <div>
+          <img src="/xmas/sleigh.webp" alt="" width={1600} height={482} decoding="async" />
+          <span ref={spray} className="xh-spray">
+            <i />
+            <i />
+          </span>
+        </div>
+      </div>
 
       {/* the sack, and the Christmas offers that come out of it */}
       <div
@@ -528,6 +412,7 @@ export default function ChristmasHero({
         <SackOfferFan open={phase === "open"} phone={phone} onShop={() => onNavigate?.("perfumes", { size: 50 })} />
         <div ref={sackBox} className="absolute inset-0" aria-hidden>
           <span className="xh-shadow" />
+          <span ref={thump} className="xh-thump" />
           <div ref={sackFall} className="xh-sack-fall">
             <img src="/xmas/sack.webp?v=pc" alt="" style={{ opacity: phase === "open" ? 0 : 1 }} />
             <img src="/xmas/sack-open.webp?v=pc" alt="" style={{ opacity: phase === "open" ? 1 : 0 }} />
@@ -565,7 +450,6 @@ export default function ChristmasHero({
         </div>
       </div>
 
-      <canvas ref={snow} className="xh-snow" aria-hidden />
     </section>
   );
 }
@@ -649,8 +533,9 @@ function SaleTimer() {
   return (
     <span className="xh-timer" role="timer" aria-label={`Sale ends in ${d} days ${h} hours ${m} minutes`}>
       <style>{`
-        .xh-timer { position:absolute; left:50%; top:calc(100% + 12px); transform:translateX(-50%); display:flex; align-items:center; gap:8px;
+        .xh-timer { opacity:0; transition: opacity .5s ease; position:absolute; left:50%; top:calc(100% + 12px); transform:translateX(-50%); display:flex; align-items:center; gap:8px;
           white-space:nowrap; color:#fbf6ec; font-family: var(--font-sans); }
+        .xh-sign[data-written] .xh-timer { opacity:1; }
         .xh-timer .lbl { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#f5d68a; font-weight:700; margin-right:2px; }
         .xh-timer .u { display:flex; flex-direction:column; align-items:center; min-width:44px; padding:5px 6px 4px; border-radius:8px;
           background: rgba(125,15,31,.85); border:1px solid rgba(245,214,138,.55); box-shadow: 0 6px 16px rgba(0,0,0,.35); }

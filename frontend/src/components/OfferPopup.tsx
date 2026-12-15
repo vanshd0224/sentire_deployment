@@ -99,7 +99,7 @@ export default function OfferPopup({ page, onShop }: { page: string; onShop: () 
 
 const CSS = `
 .op { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; padding:16px; }
-.op-scrim { position:absolute; inset:0; background: rgba(8,6,12,.62); backdrop-filter: blur(5px); animation: opFade .3s ease both; }
+.op-scrim { position:absolute; inset:0; background: rgba(8,6,12,.74); animation: opFade .3s ease both; }
 .op-card { position:relative; width: min(420px, 100%); border-radius:20px; overflow:hidden; color:#fff;
   background: radial-gradient(120% 80% at 50% 0%, #b3182f, #7d0f1f 55%, #3d0610); border:1px solid rgba(245,214,138,.55);
   box-shadow: 0 30px 80px rgba(0,0,0,.55); animation: opPop .5s cubic-bezier(.2,1.2,.35,1) both; }

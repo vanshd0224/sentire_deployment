@@ -28,7 +28,7 @@ export default function ChristmasNavDecor({
 
   // each swag of wire sags SAG px; two bulbs hang on it
   const SAG = 14;
-  const bulbs: { x: number; y: number; c: string; d: number }[] = [];
+  const bulbs: { x: number; y: number; c: string }[] = [];
   for (let i = 0; i < swags; i++) {
     for (const t of [0.3, 0.7]) {
       const n = bulbs.length;
@@ -36,7 +36,6 @@ export default function ChristmasNavDecor({
         x: ((i + t) / swags) * 100,
         y: 2 * t * (1 - t) * SAG * 2,
         c: COLOURS[n % COLOURS.length],
-        d: (n * 0.37) % 2.4,
       });
     }
   }
@@ -52,7 +51,9 @@ export default function ChristmasNavDecor({
         .xmas-lights { position:absolute; left:0; right:0; top:100%; height:${SAG + 14}px; pointer-events:none; z-index:1; }
         .xmas-bulb { position:absolute; width:7px; height:10px; margin-left:-3.5px;
           border-radius:50% 50% 50% 50% / 60% 60% 42% 42%;
-          animation: xmasTwinkle 2.4s ease-in-out infinite; }
+          }
+        .xmas-string { position:absolute; inset:0; animation: xmasTwinkle 2.4s ease-in-out infinite; }
+        .xmas-string + .xmas-string { animation-delay: -1.2s; }
         .xmas-bulb::before { content:''; position:absolute; left:1.5px; top:-3px; width:4px; height:4px; border-radius:1px; background:#3b3b3b; }
         @keyframes xmasTwinkle { 0%,100% { opacity:1; } 50% { opacity:.45; } }
 
@@ -60,7 +61,7 @@ export default function ChristmasNavDecor({
           z-index:2; display:block; border:0; padding:0; background:none; cursor:pointer;
           transition: opacity .25s ease, transform .25s ease; }
         .xmas-notch.is-hidden { opacity:0; pointer-events:none; transform:translate(-50%,-6px); }
-        .xmas-notch svg.body { display:block; filter: drop-shadow(0 6px 10px rgba(79,14,25,.22)); }
+        .xmas-notch svg.body { display:block; }
         .xmas-notch .line { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; justify-content:center; gap:6px;
           color:#fbe9c9; font-family: var(--font-sans, inherit); font-size:11.5px; letter-spacing:.06em; white-space:nowrap; }
         .xmas-notch .line b { font-weight:600; color:#f4c542; }
@@ -74,7 +75,7 @@ export default function ChristmasNavDecor({
         @keyframes xmasSwing { 0%,100% { transform: rotate(9deg); } 50% { transform: rotate(-9deg); } }
 
         @media (max-width: 640px) { .xmas-notch .line { font-size:10.5px; } .xmas-notch .shop, .xmas-bauble { display:none; } }
-        @media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-bauble { animation:none; } }
+        @media (prefers-reduced-motion: reduce) { .xmas-string, .xmas-bauble { animation:none; } }
       `}</style>
 
       <div className="xmas-lights" aria-hidden>
@@ -87,18 +88,14 @@ export default function ChristmasNavDecor({
         >
           <path d={wire} fill="none" stroke="#3a3a3a" strokeOpacity={0.55} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
         </svg>
-        {bulbs.map((b, i) => (
-          <span
-            key={i}
-            className="xmas-bulb"
-            style={{
-              left: `${b.x}%`,
-              top: b.y + 2,
-              background: b.c,
-              boxShadow: `0 0 7px 1px ${b.c}`,
-              animationDelay: `${b.d}s`,
-            }}
-          />
+        {[0, 1].map((turn) => (
+          <span key={turn} className="xmas-string">
+            {bulbs.map((b, i) =>
+              i % 2 === turn ? (
+                <span key={i} className="xmas-bulb" style={{ left: `${b.x}%`, top: b.y + 2, background: b.c, boxShadow: `0 0 7px 1px ${b.c}` }} />
+              ) : null,
+            )}
+          </span>
         ))}
       </div>
 
