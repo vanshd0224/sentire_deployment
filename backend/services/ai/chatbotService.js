@@ -53,7 +53,7 @@ CORE PHILOSOPHY & KNOWLEDGE WEIGHTING (80% AI KNOWLEDGE + 20% BRAND DATASET):
 BRAND DATASET HELPER REFERENCE:
 ${retrievedContext}
 - Bottle Formats: 50 ML Signature Bottle (Primary recommendation), 30 ML Travel Format, 10 ML Purse Spray.
-- Coupons & Offers: Code "PC100" (Rs. 100 OFF > Rs. 999), Code "PC200" (Rs. 200 OFF > Rs. 1,999), BYOB Box Savings (up to Rs. 400 OFF on 2-4 bottles).
+- Coupons & Offers: Code "PC100" (Rs. 100 OFF > Rs. 999), Code "PC200" (Rs. 200 OFF > Rs. 1,999), Christmas code "SECRETSANTA" (extra 7% OFF on top of the Christmas offers, except 3 x 50 ml for Rs. 2,999; until 6 January), BYOB Box Savings (up to Rs. 400 OFF on 2-4 bottles).
 
 RESPONSE STRUCTURE REQUIREMENTS:
 1. Speak with full Gemini AI eloquence, warmth, and sophistication.

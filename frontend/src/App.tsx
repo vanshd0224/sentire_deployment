@@ -145,6 +145,14 @@ export default function App() {
     return () => clearTimeout(preloaderTimer);
   }, []);
 
+  // a coupon entered or taken off can change which gifts are free
+  const [discountTick, setDiscountTick] = useState(0);
+  useEffect(() => {
+    const on = () => setDiscountTick((n) => n + 1);
+    window.addEventListener("sentire:discount-choice", on);
+    return () => window.removeEventListener("sentire:discount-choice", on);
+  }, []);
+
   // Christmas gifts the bag has earned go in by themselves (and come out if
   // they stop being free)
   useEffect(() => {
@@ -157,7 +165,7 @@ export default function App() {
         message: `🎁 Free ${r.added.map((g) => g.name).join(" + ")} added to your bag`,
         img: r.added[0].image,
       });
-  }, [cartItems]);
+  }, [cartItems, discountTick]);
 
   useEffect(() => {
     try {

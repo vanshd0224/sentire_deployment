@@ -9,6 +9,10 @@ const baseItems = [
     icon: "",
   },
   {
+    text: "5% OFF WHEN YOU PAY ONLINE: UPI, CARDS & MORE",
+    icon: "",
+  },
+  {
     text: "35%+ EXTRAIT DE PARFUM",
     icon: "",
   },
@@ -24,6 +28,8 @@ const xmasItems = [
   { text: "🎁 2 × 50 ML UNDER ₹2,200 FOR ₹2,199", icon: "" },
   { text: "BUY 2 × 50 ML OF ₹2,200+, GET A DISCOVERY SET FREE", icon: "" },
   { text: "FREE 10 ML WITH A 50 ML", icon: "" },
+  { text: "🎅 CODE SECRETSANTA: EXTRA 7% OFF", icon: "" },
+  { text: "5% OFF WHEN YOU PAY ONLINE: UPI, CARDS & MORE", icon: "" },
   { text: "COMPLIMENTARY SHIPPING ON ALL ORDERS ABOVE ₹999", icon: "" },
 ];
 const items = isChristmasSeason() ? xmasItems : baseItems;
@@ -46,7 +52,7 @@ export default function AnnouncementBar() {
         .sentire-marquee-track {
           display: flex;
           width: max-content;
-          animation: marqueeScroll 20s linear infinite;
+          animation: marqueeScroll 28s linear infinite;
         }
       `}</style>{" "}
       <div className="sentire-announcement-bar w-full text-[#f2f2f0] overflow-hidden select-none py-2 z-50 flex items-center min-h-[30px] sm:min-h-[34px]">

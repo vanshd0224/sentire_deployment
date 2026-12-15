@@ -29,14 +29,19 @@ export type OfferLine = {
   price: number;
   quantity: number;
   bundleSize?: number;
+  isPersonalised?: boolean;
+  autoGift?: boolean; // put in the bag as a free gift
 };
+
+const ENGRAVING = 200; // in an engraved bottle's price; the offers don't cover it
+const bottlePrice = (l: OfferLine) => (l.isPersonalised ? l.price - ENGRAVING : l.price);
 
 type Kind = "low" | "high" | "mini" | "disc" | null;
 
 export function offerKind(l: OfferLine): Kind {
   if (l.bundleSize) return null;
   if (l.productId === "discovery-set") return "disc";
-  if (l.size === 50) return l.price >= HIGH_MIN ? "high" : "low";
+  if (l.size === 50) return bottlePrice(l) >= HIGH_MIN ? "high" : "low";
   if (l.size === 10) return "mini";
   return null;
 }
@@ -44,17 +49,20 @@ export function offerKind(l: OfferLine): Kind {
 export type OfferResult = {
   amount: number;
   parts: string[];
+  buy3?: boolean; // the order is on "3 for ₹2,999": nothing else goes with it
+  freeDisc?: number; // Discovery Sets and 10 ml that are free
+  freeMini?: number;
 };
 
 function units(lines: OfferLine[], kind: Kind) {
   const out: number[] = [];
-  for (const l of lines) if (offerKind(l) === kind) for (let i = 0; i < l.quantity; i++) out.push(l.price);
+  for (const l of lines) if (offerKind(l) === kind) for (let i = 0; i < l.quantity; i++) out.push(bottlePrice(l));
   return out.sort((a, b) => b - a);
 }
 
 /** The best Christmas-offer saving for these bag lines. */
 export function bestOffer(lines: OfferLine[]): OfferResult {
-  const none = { amount: 0, parts: [] };
+  const none: OfferResult = { amount: 0, parts: [] };
   if (!OFFERS_ON) return none;
   const low = units(lines, "low");
   const high = units(lines, "high");
@@ -86,12 +94,27 @@ export function bestOffer(lines: OfferLine[]): OfferResult {
           if (b) parts.push(`${b > 1 ? `${b} × ` : ""}Buy 2 for ₹${BUY2}`);
           if (freeDisc) parts.push(`${freeDisc > 1 ? `${freeDisc} ` : ""}Discovery Set free`);
           if (freeMini) parts.push(`${freeMini} × 10 ml free`);
-          best = { amount, parts };
+          best = { amount, parts, buy3: a > 0, freeDisc, freeMini };
         }
       }
     }
   }
   return best;
+}
+
+/** How many of each bag line are free gifts under this offer (the dearest first). */
+export function freeQuantities(lines: OfferLine[], offer: OfferResult): number[] {
+  const out = lines.map(() => 0);
+  const give = (kind: Kind, count = 0) => {
+    const order = lines.map((l, i) => ({ l, i })).filter((x) => offerKind(x.l) === kind).sort((x, y) => y.l.price - x.l.price);
+    for (const { l, i } of order) {
+      out[i] = Math.min(count, l.quantity);
+      count -= out[i];
+    }
+  };
+  give("disc", offer.freeDisc);
+  give("mini", offer.freeMini);
+  return out;
 }
 
 /** One short nudge towards the next offer, or null. */

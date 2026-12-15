@@ -1,3 +1,5 @@
+import { couponRule } from "./coupons";
+import { currentDiscount, readChoice } from "./discountChoice";
 import { bestOffer, DISCOVERY_PRICE, OFFERS_ON, type OfferLine } from "./offers";
 
 /*
@@ -6,7 +8,8 @@ import { bestOffer, DISCOVERY_PRICE, OFFERS_ON, type OfferLine } from "./offers"
  * The gifts are worked out again on every change of the bag:
  *  - a gift the customer takes out stays out (they can still add it back);
  *  - a gift that stops being free (they removed the bottle that earned it)
- *    comes out again, so nobody pays for a "free" gift.
+ *    comes out again, so nobody pays for a "free" gift;
+ *  - a coupon used in place of the offer takes the gifts out too.
  */
 const KEY = "sentire_gifts_declined"; // gifts the customer took out
 
@@ -76,11 +79,18 @@ function giftItem(productId: string, name: string, price: number, size: number, 
   };
 }
 
+const couponInPlaceOfOffer = (lines: OfferLine[]) => {
+  const d = currentDiscount(lines);
+  if (readChoice() !== d?.id) return false; // only a code the customer chose
+  // an extra code (SECRETSANTA) alone on a bag keeps the gifts: it adds to them
+  return Boolean(d && d.id !== "offer" && !d.offerAmount && !couponRule(d.id)?.extra);
+};
+
 /**
  * The bag with its free gifts settled, and the names of the gifts just
  * added; null when nothing changes.
  */
-export function settleGifts<T extends GiftLine>(items: T[], catalog: Catalog): { items: T[]; added: { name: string; image: string }[] } | null {
+export function settleGifts<T extends GiftLine>(items: T[], catalog: Catalog, ignoreCoupon = false): { items: T[]; added: { name: string; image: string }[] } | null {
   if (!OFFERS_ON) return null;
   const autos = items.filter((i) => i.autoGift && i.quantity === 1);
   const keep = items.filter((i) => !(i.autoGift && i.quantity === 1));
@@ -90,6 +100,8 @@ export function settleGifts<T extends GiftLine>(items: T[], catalog: Catalog): {
     writeKeys([]);
     return autos.length ? { items: [], added: [] } : null;
   }
+
+  if (!ignoreCoupon && couponInPlaceOfOffer(keep)) return autos.length ? { items: keep, added: [] } : null;
 
   const next: T[] = [...keep];
   const has = (pid: string, size: number) => next.some((i) => i.productId === pid && i.size === size);

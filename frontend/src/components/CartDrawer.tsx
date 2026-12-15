@@ -5,11 +5,10 @@ import React, {
   useCallback,
   useRef,
 } from "react";
-import { couponDiscount as discountForCoupon, lookupCoupon } from "../utils/coupons";
-import { bestOffer } from "../utils/offers";
 import OfferStrip from "./OfferStrip";
-import DiscountRow, { useDiscountChoice } from "./DiscountRow";
-import { chosenDiscount, discountOptions } from "../utils/discountChoice";
+import DiscountRow from "./DiscountRow";
+import CouponBox, { LinePrice, PayOnlineNote } from "./CouponBox";
+import { useBag } from "../utils/useBag";
 import { createOrGetShopifyCheckoutUrl } from "../utils/shopifyCart";
 import { isShiprocketCheckoutOn, startShiprocketCheckout, warmShiprocketCheckout } from "../utils/shiprocketCheckout";
 import { auth } from "../lib/firebase";
@@ -146,26 +145,8 @@ export default function CartDrawer({
   useEffect(() => {
     if (isOpen && items.length) warmShiprocketCheckout();
   }, [isOpen, items.length]);
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem("sentire_applied_coupon") || null;
-    } catch (e) {
-      return null;
-    }
-  });
-  const [couponInput, setCouponInput] = useState<string>("");
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      if (appliedCoupon) {
-        localStorage.setItem("sentire_applied_coupon", appliedCoupon);
-      } else {
-        localStorage.removeItem("sentire_applied_coupon");
-      }
-    } catch (e) {}
-  }, [appliedCoupon]);
+  const bag = useBag(items);
+  const [note, setNote] = useState<string | null>(null);
 
   // Engraving state module
   const [engraveTargetKey, setEngraveTargetKey] = useState<string>("");
@@ -299,43 +280,6 @@ export default function CartDrawer({
     [items],
   );
 
-  const subtotal = useMemo(
-    () => items.reduce((acc, item) => acc + item.price * item.quantity, 0),
-    [items],
-  );
-
-  const couponDiscount = useMemo(
-    () => discountForCoupon(appliedCoupon, subtotal),
-    [appliedCoupon, subtotal],
-  );
-
-  const handleApplyCoupon = async (codeToApply?: string) => {
-    const code = (codeToApply || couponInput).trim().toUpperCase();
-    setCouponError(null);
-    setCouponSuccess(null);
-    if (!code) return;
-
-    // the site's codes, or an influencer's code (checked with our server)
-    const rule = await lookupCoupon(code);
-    if (!rule) {
-      setCouponError("Invalid promo code");
-      return;
-    }
-    if (subtotal < rule.min) {
-      setCouponError(`Code ${code} requires a minimum order of ₹${rule.min.toLocaleString("en-IN")}`);
-      return;
-    }
-    setAppliedCoupon(code);
-    setCouponSuccess(`Code ${code} applied! ₹${rule.off} OFF`);
-  };
-
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon(null);
-    setCouponInput("");
-    setCouponError(null);
-    setCouponSuccess(null);
-  };
-
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add("cart-drawer-open");
@@ -347,28 +291,10 @@ export default function CartDrawer({
     };
   }, [isOpen]);
 
+  const { subtotal, offer, freeShipping: isFreeShippingUnlocked, total: finalTotal } = bag;
   const FREE_SHIPPING_THRESHOLD = 999;
-  const SHIPPING_FEE = 50; // below ₹999 (the Shiprocket checkout charges its own setting: keep them the same)
-  const progressPercent = Math.min(
-    100,
-    subtotal > 0 ? (subtotal / FREE_SHIPPING_THRESHOLD) * 100 : 0,
-  );
-  const remainingForFreeShipping = Math.max(
-    0,
-    FREE_SHIPPING_THRESHOLD - subtotal,
-  );
-  const isFreeShippingUnlocked =
-    subtotal >= FREE_SHIPPING_THRESHOLD && items.length > 0;
-  const shippingCost =
-    items.length === 0 ? 0 : isFreeShippingUnlocked ? 0 : SHIPPING_FEE;
-  // Christmas offers don't add to a coupon: whichever saves more applies
-  const offer = useMemo(() => bestOffer(items), [items]);
-  // one discount per order: the biggest by default, or the customer's pick
-  const [discountChoice, setDiscountChoice] = useDiscountChoice();
-  const discounts = useMemo(() => discountOptions(items, subtotal, appliedCoupon), [items, subtotal, appliedCoupon]);
-  const chosen = chosenDiscount(discounts, discountChoice);
-  const offerWins = chosen?.id === "offer";
-  const finalTotal = Math.max(0, subtotal - (chosen?.amount ?? 0) + shippingCost);
+  const progressPercent = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
   const handleQuantityChange = useCallback(
     (item: CartItem, delta: number) => {
@@ -416,10 +342,10 @@ export default function CartDrawer({
         basePrice,
       );
     }
-    setCouponSuccess(
+    setNote(
       `Personalised Engraving (+₹200) added to ${targetItem.name}!`,
     );
-    setTimeout(() => setCouponSuccess(null), 3000);
+    setTimeout(() => setNote(null), 3000);
   };
 
   if (!isOpen) return null;
@@ -836,8 +762,10 @@ export default function CartDrawer({
                                 ? "Discovery Set · 6 × 6 ML (36 ML)"
                                 : `Eau de Parfum · ${item.size} ML`}
                             </p>{" "}
+                            {bag.free[idx] === item.quantity && <p className="mt-1.5 text-[12px] font-semibold text-[#17643a]">Free Christmas gift</p>}
                             {/* Inline Size Switcher Pills (10ML | 30ML | 50ML) */}
                             {item.productId !== "discovery-set" &&
+                              !bag.free[idx] &&
                               !item.name
                                 ?.toLowerCase()
                                 .includes("discovery set") && (
@@ -876,7 +804,7 @@ export default function CartDrawer({
                               }}
                             >
                               {" "}
-                              ₹{(item.price || 0).toLocaleString()}
+                              <LinePrice price={item.price || 0} quantity={1} free={item.quantity === 1 ? bag.free[idx] : 0} />
                             </p>{" "}
                             {/* Personalisation Badge & Notes */}
                             {item.isPersonalised && (
@@ -950,10 +878,7 @@ export default function CartDrawer({
                                     }}
                                   >
                                     {" "}
-                                    ₹
-                                    {(
-                                      (item.price || 0) * (item.quantity || 1)
-                                    ).toLocaleString()}
+                                    <LinePrice price={item.price || 0} quantity={item.quantity || 1} free={bag.free[idx]} />
                                   </p>
                                 )}
                                 <button
@@ -982,108 +907,11 @@ export default function CartDrawer({
                   })}
                 </div>{" "}
                 {/* ══  PROMINENT COUPON & DISCOUNTS CARD ══════════════════════ */}
-                <div className="mt-5 rounded-[4px] border border-[color:var(--accent)]/35 bg-white p-4 shadow-sm space-y-2.5">
-                  {" "}
-                  <div className="flex items-center justify-between border-b border-[#111111]/10 pb-2">
-                    {" "}
-                    <div className="flex items-center gap-1.5">
-                      {" "}
-                      <span className="text-[color:var(--accent)] text-sm"></span>{" "}
-                      <h4 className="font-serif text-sm font-bold text-[#111111]">
-                        Apply Coupon & Atelier Offers
-                      </h4>{" "}
-                    </div>{" "}
-                    <span className="text-[9px] max-sm:text-[12px] font-bold text-[color:var(--accent)] uppercase tracking-wider">
-                      Instant Savings
-                    </span>{" "}
-                  </div>{" "}
-                  {appliedCoupon ? (
-                    <div className="flex items-center justify-between bg-[#6b1422]/10 border border-[color:var(--accent)]/40 rounded-[4px] p-2.5 text-xs">
-                      {" "}
-                      <div className="flex items-center gap-2">
-                        {" "}
-                        <span className="font-bold text-[#111111] font-mono tracking-wider text-xs">
-                          {" "}
-                          {appliedCoupon}
-                        </span>{" "}
-                        <span className="text-[#6b1422] font-extrabold text-xs">
-                          (Saved ₹{couponDiscount})
-                        </span>{" "}
-                      </div>{" "}
-                      <button
-                        onClick={handleRemoveCoupon}
-                        className="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded bg-white border border-red-200"
-                      >
-                        {" "}
-                        Remove
-                      </button>{" "}
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      {" "}
-                      {/* 1-Tap Pill Chips */}
-                      <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
-                        {" "}
-                        <button
-                          onClick={() => handleApplyCoupon("PC100")}
-                          className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] max-sm:text-[12px] font-bold tracking-wider transition-all border ${
-                            subtotal >= 999
-                              ? "bg-[#f2f2f0] text-[color:var(--accent)] border-[color:var(--accent)] hover:bg-[#6b1422] hover:text-white shadow-sm"
-                              : "bg-black/5 text-gray-400 border-black/10"
-                          }`}
-                        >
-                          {" "}
-                          PC100 (₹100 OFF &gt; ₹999)
-                        </button>{" "}
-                        <button
-                          onClick={() => handleApplyCoupon("PC200")}
-                          className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] max-sm:text-[12px] font-bold tracking-wider transition-all border ${
-                            subtotal >= 1999
-                              ? "bg-[#f2f2f0] text-[color:var(--accent)] border-[color:var(--accent)] hover:bg-[#6b1422] hover:text-white shadow-sm"
-                              : "bg-black/5 text-gray-400 border-black/10"
-                          }`}
-                        >
-                          {" "}
-                          PC200 (₹200 OFF &gt; ₹1,999)
-                        </button>{" "}
-                      </div>{" "}
-                      {/* Manual Code Input */}
-                      <div className="flex items-center gap-1.5 w-full">
-                        {" "}
-                        <input
-                          type="text"
-                          placeholder="ENTER PROMO CODE"
-                          value={couponInput}
-                          onChange={(e) =>
-                            setCouponInput(e.target.value.toUpperCase())
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") handleApplyCoupon();
-                          }}
-                          className="flex-1 min-w-0 rounded-[4px] border border-[#111111]/20 bg-[#f2f2f0] px-2.5 py-2 text-xs font-bold font-sans tracking-tight text-[#111111] focus:border-[color:var(--accent)] focus:outline-none"
-                         id="cartdrawer-input-1" name="cartdrawer-input-1"/>{" "}
-                        <button
-                          onClick={() => handleApplyCoupon()}
-                          className="on-dark shrink-0 rounded-[4px] bg-[#111111] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[color:var(--accent)] hover:bg-[#6b1422] hover:text-white transition-colors"
-                        >
-                          {" "}
-                          Apply
-                        </button>{" "}
-                      </div>{" "}
-                    </div>
-                  )}
-                  {couponError && (
-                    <p className="text-[10px] max-sm:text-[12px] text-red-500 font-medium">
-                      {couponError}
-                    </p>
-                  )}
-                  {couponSuccess && (
-                    <p className="text-[10px] max-sm:text-[12px] text-[#6b1422] font-bold flex items-center gap-1">
-                      {" "}
-                      <span>✓</span> {couponSuccess}
-                    </p>
-                  )}
-                </div>{" "}
+                <div className="mt-5 space-y-2.5 rounded-[4px] border border-[color:var(--accent)]/35 bg-white p-4 shadow-sm">
+                  <h4 className="text-sm font-bold text-[#111111]">Have a coupon?</h4>
+                  <CouponBox bag={bag} id="cartdrawer-coupon" />
+                  {note && <p role="status" className="text-[12px] font-bold text-[#6b1422]">✓ {note}</p>}
+                </div>
                 {/* ══ ₹200 PERSONALISATION ENGRAVING MODULE ══════════════════════ */}
                 <div className="mt-6 rounded-[4px] border border-[color:var(--accent)]/35 bg-white p-4 shadow-sm space-y-3">
                   {" "}
@@ -1175,112 +1003,8 @@ export default function CartDrawer({
         {items.length > 0 && (
           <footer className="cart-footer-surface bg-[#f2f2f0] relative z-20 px-4 md:px-6 pt-2.5 md:pt-4 pb-[max(1rem,env(safe-area-inset-bottom,1rem))] md:pb-5 shrink-0 border-t border-black/10 shadow-[0_-10px_25px_rgba(0,0,0,0.06)]">
             {" "}
-            {/* Promo Code Input & Badges */}
-            <div className="mb-2 md:mb-3">
-              {" "}
-              <div className="flex items-center justify-between mb-1">
-                {" "}
-                <span
-                  style={{
-                    fontFamily: "var(--font-sans)",
-                    fontSize: "8px",
-                    fontWeight: 600,
-                    letterSpacing: "0.18em",
-                    textTransform: "uppercase",
-                    color: "#6b1422",
-                  }}
-                >
-                  {" "}
-                  Promo / Coupon Code
-                </span>{" "}
-              </div>{" "}
-              {appliedCoupon ? (
-                <div className="flex items-center justify-between bg-[#6b1422]/10 border border-[color:var(--accent)]/30 rounded-lg px-2.5 py-1.5 text-xs">
-                  {" "}
-                  <div className="flex items-center gap-2">
-                    {" "}
-                    <span className="font-semibold text-[#111111] font-mono tracking-wider text-[11px] max-sm:text-[12px]">
-                      {appliedCoupon}
-                    </span>{" "}
-                    <span className="text-[color:var(--accent)] font-semibold text-[11px] max-sm:text-[12px]">
-                      (-₹{couponDiscount})
-                    </span>{" "}
-                  </div>{" "}
-                  <button
-                    onClick={handleRemoveCoupon}
-                    className="text-gray-500 hover:text-red-500 font-bold text-base px-1.5 leading-none cursor-pointer"
-                    title="Remove Code"
-                  >
-                    {" "}
-                    ×
-                  </button>{" "}
-                </div>
-              ) : (
-                <div>
-                  {" "}
-                  <div className="flex items-center gap-1.5 w-full">
-                    {" "}
-                    <input
-                      type="text"
-                      placeholder="Enter promo code"
-                      value={couponInput}
-                      onChange={(e) =>
-                        setCouponInput(e.target.value.toUpperCase())
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") handleApplyCoupon();
-                      }}
-                      className="flex-1 min-w-0 bg-black/5 border border-black/15 rounded px-2 py-1 text-[10px] max-sm:text-[12px] sm:text-xs focus:outline-none focus:border-[color:var(--accent)] font-sans tracking-tight text-[#111111] h-6 sm:h-8"
-                     id="cartdrawer-input-5" name="cartdrawer-input-5"/>{" "}
-                    <button
-                      onClick={() => handleApplyCoupon()}
-                      className="on-dark bg-[#161616] text-[#e9e9e6] hover:bg-[#6b1422] hover:text-[#111111] transition-colors rounded px-2 sm:px-3 py-1 text-[9px] max-sm:text-[12px] font-semibold uppercase tracking-tight sm:tracking-wider cursor-pointer h-6 sm:h-8 shrink-0"
-                    >
-                      {" "}
-                      Apply
-                    </button>{" "}
-                  </div>{" "}
-                  {/* Quick Code Pills */}
-                  <div className="flex items-center gap-1.5 mt-1 md:mt-1.5">
-                    {" "}
-                    <button
-                      onClick={() => handleApplyCoupon("PC100")}
-                      className={`text-[9px] max-sm:text-[12px] rounded px-2 py-0.5 font-mono tracking-wider transition-colors cursor-pointer border ${
-                        subtotal >= 999
-                          ? "bg-[#6b1422]/10 text-[color:var(--accent)] border-[color:var(--accent)]/30 hover:border-[color:var(--accent)]"
-                          : "bg-black/5 text-gray-400 border-black/10"
-                      }`}
-                    >
-                      {" "}
-                      PC100 (₹100 OFF &gt; ₹999)
-                    </button>{" "}
-                    <button
-                      onClick={() => handleApplyCoupon("PC200")}
-                      className={`text-[9px] max-sm:text-[12px] rounded px-2 py-0.5 font-mono tracking-wider transition-colors cursor-pointer border ${
-                        subtotal >= 1999
-                          ? "bg-[#6b1422]/10 text-[color:var(--accent)] border-[color:var(--accent)]/30 hover:border-[color:var(--accent)]"
-                          : "bg-black/5 text-gray-400 border-black/10"
-                      }`}
-                    >
-                      {" "}
-                      PC200 (₹200 OFF &gt; ₹1999)
-                    </button>{" "}
-                  </div>{" "}
-                </div>
-              )}
-              {couponError && (
-                <p className="text-[9.5px] max-sm:text-[12px] text-red-500 mt-1 font-sans">
-                  {couponError}
-                </p>
-              )}
-              {couponSuccess && (
-                <p className="text-[9.5px] max-sm:text-[12px] text-[#6b1422] mt-1 font-sans font-medium">
-                  {couponSuccess}
-                </p>
-              )}
-            </div>{" "}
-            {items.length > 0 && (
-              <OfferStrip lines={items} offer={offer} applied={offerWins} onAdd={onAddToCart ? (i) => onAddToCart(i) : undefined} />
+            {items.length > 0 && !bag.offerReplaced && (
+              <OfferStrip lines={items} offer={offer} applied={bag.offerOn} onAdd={onAddToCart ? (i) => onAddToCart(i) : undefined} />
             )}
             {/* Order Summary Rows */}
             <div className="space-y-1 md:space-y-1.5 pt-0.5 md:pt-1">
@@ -1309,7 +1033,7 @@ export default function CartDrawer({
                   ₹{(subtotal || 0).toLocaleString()}
                 </span>{" "}
               </div>{" "}
-              <DiscountRow options={discounts} chosen={chosen} onChoose={setDiscountChoice} />
+              <DiscountRow bag={bag} />
               <div className="flex justify-between items-baseline">
                 {" "}
                 <span
@@ -1346,7 +1070,7 @@ export default function CartDrawer({
                     }}
                   >
                     {" "}
-                    ₹{SHIPPING_FEE}
+                    ₹{bag.shipping}
                   </span>
                 )}
               </div>{" "}
@@ -1379,6 +1103,7 @@ export default function CartDrawer({
                 ₹{(finalTotal || 0).toLocaleString()}
               </span>{" "}
             </div>{" "}
+            <div className="mb-2 md:mb-3"><PayOnlineNote /></div>
             {/* Checkout CTA */}
             <button
               className={`sentire-checkout-btn salon-stagger-6 cursor-pointer flex items-center justify-center gap-2 ${
@@ -1395,8 +1120,8 @@ export default function CartDrawer({
                   setIsRedirecting(true);
                   try {
                     await startShiprocketCheckout(e.nativeEvent, items, {
-                      couponCode: appliedCoupon || undefined,
-                      discountChoice: chosen?.id,
+                      couponCode: bag.coupon || undefined,
+                      discountChoice: bag.chosen?.id,
                     });
                     setIsRedirecting(false);
                     return;
@@ -1448,7 +1173,7 @@ export default function CartDrawer({
                 const winRef = window;
                 createOrGetShopifyCheckoutUrl(
                   items,
-                  appliedCoupon || undefined,
+                  bag.coupon || undefined,
                   userEmail,
                   userPhone,
                 )

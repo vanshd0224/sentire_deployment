@@ -18,6 +18,8 @@ const RULES = {
   TS150: { min: 1249, off: 150 },
   PC200: { min: 1999, off: 200 },
   TEST99: { min: 0, off: 99 },
+  // Secret Santa: 7% more off, on top of the Christmas offers, in season
+  SECRETSANTA: { min: 0, pct: 7, extra: true, seasonal: true },
 };
 
 const CATALOG_URL = process.env.SR_CATALOG_URL || 'https://sentirebypc.com/api/sr/seller/products';
@@ -45,9 +47,6 @@ async function variantPrices() {
   return prices;
 }
 
-// public codes anyone can use; with a bag coupon, the best one applies
-const PUBLIC = ['PC100', 'PC200'];
-
 // Build-Your-Own-Bundle: a bundle of 2 / 3 / 4 bottles takes this off,
 // split across its bottles (as the bundle page prices them in the bag)
 const BUNDLE_OFF = { 2: 150, 3: 250, 4: 400 };
@@ -56,20 +55,20 @@ const BUNDLE_OFF = { 2: 150, 3: 250, 4: 400 };
  * The discount for these cart lines ([{ variant_id, quantity }]) — bundle
  * bottles ([{ variant_id, quantity, bundleSize }]) and the bag's coupon —
  * as Shiprocket's cart_discount ({ coupon_code, amount }), or null.
- * Shiprocket locks the checkout to that one discount (its own coupon list
- * can't replace it), so the coupon part is the best of the customer's code
- * and the public codes they qualify for; the code they entered is still
- * kept on the order (requested_coupon). As in the bag, the coupon applies
- * to the total after the bundle discount.
+ * Only a code the customer entered counts; none is applied for them. A normal
+ * code takes the Christmas offer's place; an "extra" one (SECRETSANTA) goes on
+ * top of it, except on "3 for ₹2,999", which nothing else goes with. As in the
+ * bag, the coupon applies to the total after the bundle discount.
  * `choice` is the customer's pick in the bag: "offer" (the Christmas offer),
- * one coupon code, or nothing (the biggest saving).
+ * their coupon code, or nothing (the biggest saving).
  */
 async function bagDiscount(code, lines, bundles = [], choice) {
-  const entered = String(code || '').trim().toUpperCase();
-  // the bag's code: a site code, or an influencer partner's code
-  const enteredRule = entered ? RULES[entered] || (await partners.partnerRule(entered)) : null;
+  const entered = String(code || '').replace(/\s+/g, '').toUpperCase();
   const offerSeason = offers.inSeason();
-  if (!enteredRule && !bundles.length && !offerSeason) return null;
+  // the bag's code: a site code, or an influencer partner's code
+  let rule = entered ? RULES[entered] || (await partners.partnerRule(entered)) : null;
+  if (rule?.seasonal && !offerSeason) rule = null;
+  if (!rule && !bundles.length && !offerSeason) return null;
   try {
     const map = await variantPrices();
     let subtotal = 0;
@@ -86,43 +85,40 @@ async function bagDiscount(code, lines, bundles = [], choice) {
     bundleOff = Math.min(bundleOff, subtotal);
     const base = subtotal - bundleOff;
 
-    // The checkout is locked to what we send, so a bundle also gets the best
-    // public code it qualifies for (Shiprocket lists PC100/PC200, and
-    // tapping them there wouldn't work).
-    const pick = String(choice || '').trim().toUpperCase();
-    const wantsOffer = pick === 'OFFER' && offerSeason;
-    let best = null;
-    let candidates = enteredRule ? [entered, ...PUBLIC.filter((p) => p !== entered)] : PUBLIC;
-    // a picked coupon: only that one (and only one the customer can use)
-    if (pick && !wantsOffer && candidates.includes(pick)) candidates = [pick];
-    if (wantsOffer) candidates = [];
-    for (const c of candidates) {
-      const rule = c === entered ? enteredRule : RULES[c];
-      if (base < rule.min) continue;
-      const amount = Math.min(rule.off, base);
-      if (!best || amount > best.amount) best = { coupon_code: c, amount };
-    }
-    let amount = bundleOff + (best ? best.amount : 0);
+    // the code on this much of the bag
+    const couponOff = (on) => {
+      if (!rule || on < rule.min) return 0;
+      return Math.min(rule.pct ? Math.round((on * rule.pct) / 100) : rule.off, on);
+    };
 
-    // Christmas offers on the bottles outside a bundle; they don't add to a
-    // coupon, so the customer gets whichever saves more (as in the bag)
-    const pickedCoupon = pick && !wantsOffer && candidates.length === 1 && candidates[0] === pick;
-    if (offerSeason && !pickedCoupon) {
+    // Christmas offers, on the bottles outside a bundle
+    let offer = { amount: 0, buy3: false };
+    if (offerSeason) {
       const bundled = new Map();
       for (const b of bundles) bundled.set(String(b.variant_id), (bundled.get(String(b.variant_id)) || 0) + b.quantity);
       const loose = lines
         .map((l) => ({ variant_id: l.variant_id, quantity: l.quantity - (bundled.get(String(l.variant_id)) || 0) }))
         .filter((l) => l.quantity > 0);
-      const offerOff = Math.min(offers.bestOffer(loose, metas), subtotal);
-      if (offerOff > (best ? best.amount : 0) || (wantsOffer && offerOff > 0)) {
-        amount = bundleOff + offerOff;
-        if (!amount) return null;
-        return { coupon_code: bundleOff ? 'XMAS+BUNDLE' : 'XMAS-OFFER', amount: Math.min(amount, subtotal) };
-      }
+      offer = offers.bestOffer(loose, metas);
     }
+
+    const pick = String(choice || '').trim().toUpperCase();
+    const alone = couponOff(base);
+    const names = [];
+    let amount = bundleOff;
+    if (rule?.extra && offer.amount && !offer.buy3 && base >= rule.min) {
+      names.push('XMAS', entered);
+      amount += offer.amount + couponOff(base - offer.amount);
+    } else if (alone && (pick === entered || (pick !== 'OFFER' && alone > offer.amount) || !offer.amount)) {
+      names.push(entered);
+      amount += alone;
+    } else if (offer.amount) {
+      names.push(bundleOff ? 'XMAS' : 'XMAS-OFFER');
+      amount += offer.amount;
+    }
+    if (bundleOff) names.push('BUNDLE');
     if (!amount) return null;
-    const label = best ? (bundleOff ? `${best.coupon_code}+BUNDLE` : best.coupon_code) : 'BUNDLE';
-    return { coupon_code: label, amount };
+    return { coupon_code: names.join('+'), amount: Math.min(amount, subtotal) };
   } catch (error) {
     logger.warn('Bag discount not applied', { message: error.message });
     return null;

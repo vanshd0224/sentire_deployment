@@ -32,10 +32,11 @@ function kind(meta) {
 /**
  * lines: [{ variant_id, quantity }] (not bundle bottles);
  * meta: Map variant id -> { handle, title, price }.
- * Returns the saving in rupees.
+ * Returns { amount, buy3 }: the saving in rupees, and whether the order is on
+ * "3 for ₹2,999" (nothing else goes with that).
  */
 function bestOffer(lines, meta, now = new Date()) {
-  if (!inSeason(now)) return 0;
+  if (!inSeason(now)) return { amount: 0, buy3: false };
   const units = { low: [], high: [], mini: [], disc: [] };
   for (const l of lines) {
     const m = meta.get(String(l.variant_id));
@@ -46,7 +47,7 @@ function bestOffer(lines, meta, now = new Date()) {
   for (const k of Object.keys(units)) units[k].sort((a, b) => b - a);
   const { low, high, mini, disc } = units;
   const sum = (a, n) => a.slice(0, n).reduce((s, x) => s + x, 0);
-  let best = 0;
+  let best = { amount: 0, buy3: false };
   // Buy 3 takes the dearest bottles (any 50 ml); the rest can pair up
   const fifty = [...low.map((p) => ({ p, low: true })), ...high.map((p) => ({ p, low: false }))].sort((x, y) => y.p - x.p);
   for (let a = 0; a * 3 <= fifty.length; a++) {
@@ -61,7 +62,8 @@ function bestOffer(lines, meta, now = new Date()) {
         const discSave = a ? 0 : sum(disc, Math.min(c, disc.length));
         const rest = leftLow.length - b * 2 + leftHigh - c * 2;
         const miniSave = a ? 0 : sum(mini, Math.min(rest, mini.length));
-        best = Math.max(best, Math.round(groupSave + discSave + miniSave));
+        const amount = Math.round(groupSave + discSave + miniSave);
+        if (amount > best.amount) best = { amount, buy3: a > 0 };
       }
     }
   }
