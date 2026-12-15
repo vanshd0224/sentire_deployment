@@ -1,6 +1,6 @@
 import { couponRule } from "./coupons";
 import { currentDiscount, readChoice } from "./discountChoice";
-import { bestOffer, DISCOVERY_PRICE, OFFERS_ON, type OfferLine } from "./offers";
+import { bestOffer, DISCOVERY_PRICE, giftMinis, newGiftSeed, OFFERS_ON, type OfferLine } from "./offers";
 
 /*
  * Christmas gifts go into the bag by themselves: the free Discovery Set
@@ -24,7 +24,7 @@ type GiftLine = OfferLine & {
   autoGift?: boolean;
 };
 
-type Catalog = { id: string; name: string; prices?: Record<number, number>; sizeImages?: Record<number, string[]>; img?: string }[];
+type Catalog = { id: string; name: string; sizes?: number[]; outOfStockSizes?: number[]; prices?: Record<number, number>; sizeImages?: Record<number, string[]>; img?: string }[];
 
 function readKeys(): string[] {
   try {
@@ -98,6 +98,7 @@ export function settleGifts<T extends GiftLine>(items: T[], catalog: Catalog, ig
   const declined = new Set(readKeys());
   if (!keep.length) {
     writeKeys([]);
+    newGiftSeed();
     return autos.length ? { items: [], added: [] } : null;
   }
 
@@ -113,14 +114,10 @@ export function settleGifts<T extends GiftLine>(items: T[], catalog: Catalog, ig
   const disc = giftItem("discovery-set", "SENTIRE Discovery Set (6 × 6ML)", DISCOVERY_PRICE, 36, "/discovery/studio/box-front.jpg");
   if (!declined.has("disc") && !has("discovery-set", 36) && isFree(next, disc)) take(disc);
 
-  const seen = new Set<string>();
-  for (const l of keep) {
-    if (l.size !== 50 || seen.has(l.productId)) continue;
-    seen.add(l.productId);
-    const p = catalog.find((c) => c.id === l.productId);
-    const price = p?.prices?.[10];
-    if (!p || !price || declined.has(`mini:${p.id}`) || has(p.id, 10)) continue;
-    const mini = giftItem(p.id, p.name, price, 10, p.sizeImages?.[10]?.[0] ?? p.img ?? "");
+  // one for each 50 ml, always a scent that isn't in the bag
+  for (const p of giftMinis(keep, catalog)) {
+    if (declined.has(`mini:${p.id}`)) continue;
+    const mini = giftItem(p.id, p.name, p.prices![10], 10, p.sizeImages?.[10]?.[0] ?? p.img ?? "");
     if (isFree(next, mini)) take(mini);
   }
 

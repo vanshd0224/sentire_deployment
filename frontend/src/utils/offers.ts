@@ -198,23 +198,58 @@ export function offerBadge(size?: number, price?: number): { tag: string; line: 
   return null;
 }
 
+type GiftProduct = { id: string; name: string; sizes?: number[]; outOfStockSizes?: number[]; prices?: Record<number, number>; sizeImages?: Record<number, string[]>; img?: string };
+
+// a random number per bag, kept on this device so the gifts don't change on every click
+const GIFT_SEED = "sentire_gift_seed";
+let seedHere = 0;
+function giftSeed(): number {
+  try {
+    const saved = Number(localStorage.getItem(GIFT_SEED));
+    if (saved) return saved;
+  } catch {}
+  seedHere ||= 1 + Math.floor(Math.random() * 1e9);
+  try {
+    localStorage.setItem(GIFT_SEED, String(seedHere));
+  } catch {}
+  return seedHere;
+}
+/** The bag was emptied: the next one gets other gifts. */
+export function newGiftSeed() {
+  seedHere = 0;
+  try {
+    localStorage.removeItem(GIFT_SEED);
+  } catch {}
+}
+function shuffleKey(id: string, seed: number) {
+  let h = seed >>> 0;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
 /**
- * A 10 ml that would be free if added now: the 10 ml of a 50 ml already in
- * the bag, picked so the bag's saving grows by its whole price. Null if none.
+ * The free 10 ml this bag gets: one for each 50 ml, picked at random from
+ * our main perfumes, and never a scent the customer is already buying.
  */
-export function freeMiniPick<P extends { id: string; name: string; prices?: Record<number, number>; sizeImages?: Record<number, string[]>; img?: string }>(
-  lines: OfferLine[],
-  catalog: P[],
-): { product: P; price: number } | null {
+export function giftMinis<P extends GiftProduct>(lines: OfferLine[], catalog: P[]): P[] {
+  const bottles = lines.filter((l) => offerKind(l) === "low" || offerKind(l) === "high").reduce((s, l) => s + l.quantity, 0);
+  if (!bottles) return [];
+  const bought = new Set(lines.filter((l) => !(l.autoGift && l.quantity === 1)).map((l) => l.productId));
+  const seed = giftSeed();
+  return catalog
+    .filter((p) => p.prices?.[10] && p.sizes?.includes(50) && p.sizes.includes(10) && !p.outOfStockSizes?.includes(10) && !bought.has(p.id))
+    .sort((a, b) => shuffleKey(a.id, seed) - shuffleKey(b.id, seed))
+    .slice(0, bottles);
+}
+
+/** A free 10 ml the bag has earned but doesn't hold (the customer took it out), or null. */
+export function freeMiniPick<P extends GiftProduct>(lines: OfferLine[], catalog: P[]): { product: P; price: number } | null {
   if (!OFFERS_ON) return null;
   const now = bestOffer(lines).amount;
-  const seen = new Set<string>();
-  for (const l of lines) {
-    if (l.size !== 50 || !l.productId || seen.has(l.productId)) continue;
-    seen.add(l.productId);
-    const p = catalog.find((c) => c.id === l.productId);
-    const price = p?.prices?.[10];
-    if (!p || !price) continue;
+  for (const p of giftMinis(lines, catalog)) {
+    const price = p.prices![10];
+    if (lines.some((l) => l.productId === p.id && l.size === 10)) continue;
     const next = bestOffer([...lines, { productId: p.id, size: 10, price, quantity: 1 }]).amount;
     if (next - now >= price) return { product: p, price };
   }
