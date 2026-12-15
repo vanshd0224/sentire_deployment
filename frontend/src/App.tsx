@@ -18,7 +18,7 @@ import { isChristmasSeason } from "./config/season";
 const XMAS_HERO = isChristmasSeason();
 import { ScrollProgress } from "./editorial/home/CursorLabel";
 import RetailerBadges from "./components/RetailerBadges";
-import ShopByCategory from "./components/ShopByCategory";
+import OpenTheBox from "./editorial/home/OpenTheBox";
 import BestSellers from "./components/BestSellers";
 import NewArrivals from "./components/NewArrivals";
 import Newsletter from "./components/Newsletter";
@@ -881,7 +881,11 @@ export default function App() {
               onReelStateChange={setIsReelOpen}
             />
             <RetailerBadges />
-            <ShopByCategory onNavigate={handleNavigate} />
+            <OpenTheBox
+              onAddToCart={handleAddToCart}
+              onOpenCart={() => handleNavigate("cart")}
+              onExplore={() => handleNavigate("discovery-set")}
+            />
             <div className="cv-section">
             <BestSellers
               cartItems={cartItems}
