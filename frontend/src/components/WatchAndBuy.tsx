@@ -65,8 +65,8 @@ const rawReels = [
   },
   {
     id: "deep-crush",
-    thumb: "/images/opt/watch-deep-crush.webp",
-    video: "/videos/watch/deep-crush.mp4",
+    thumb: "/images/opt/watch-deep-crush.webp?v=dec26",
+    video: "/videos/watch/deep-crush.mp4?v=dec26",
     product: "Deep Crush 50ml",
     notes: "Black Cherry • Dark Vanilla • Seductive Musk",
     swatch: "/assets/deep-crush.png",

@@ -529,8 +529,8 @@ export default function ChristmasHero({
         <div ref={sackBox} className="absolute inset-0" aria-hidden>
           <span className="xh-shadow" />
           <div ref={sackFall} className="xh-sack-fall">
-            <img src="/xmas/sack.webp" alt="" style={{ opacity: phase === "open" ? 0 : 1 }} />
-            <img src="/xmas/sack-open.webp" alt="" style={{ opacity: phase === "open" ? 1 : 0 }} />
+            <img src="/xmas/sack.webp?v=pc" alt="" style={{ opacity: phase === "open" ? 0 : 1 }} />
+            <img src="/xmas/sack-open.webp?v=pc" alt="" style={{ opacity: phase === "open" ? 1 : 0 }} />
           </div>
         </div>
       </div>

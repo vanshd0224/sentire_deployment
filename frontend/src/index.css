@@ -1472,13 +1472,12 @@ header.sticky {
   border-bottom: 1px solid var(--color-rule) !important;
 }
 
-.sentire-desktop-nav a,
-.sentire-desktop-nav button {
-  font-family: var(--font-sans) !important;
-  font-size: 13.5px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
+/* the Christmas nav bar (laptops) draws its own gold edge */
+@media (min-width: 1024px) {
+  header.sticky:has(.dn.is-xmas) {
+    background: #0a1129 !important;
+    border-bottom: 0 !important;
+  }
 }
 
 /* Mobile dock: flat paper, mono captions, no floating gold pill */

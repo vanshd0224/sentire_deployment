@@ -47,7 +47,7 @@ export default function MobileMenu({
   };
 
   return (
-    <div className="mm fixed inset-0 z-[99999] flex md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+    <div className="mm fixed inset-0 z-[99999] flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       <style>{CSS}</style>
       <div className="mm-scrim" onClick={onClose} />
       <nav className={`mm-panel ${XMAS ? "is-xmas" : ""}`}>
@@ -186,7 +186,7 @@ const CSS = `
   background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); cursor:pointer; transition: transform .25s, background .25s; }
 .mm-x:active { transform: rotate(90deg) scale(.92); background: rgba(217,180,90,.25); }
 
-.mm-card { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left;
+.mm-card { flex:none; position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left;
   padding: 16px 14px 16px 16px; border-radius: 16px; cursor:pointer; overflow:hidden; color:#fff;
   background: linear-gradient(135deg, #7d0f1f 0%, #4f0a15 100%); border:1px solid rgba(217,180,90,.45);
   box-shadow: 0 12px 30px rgba(125,15,31,.35), inset 0 1px 0 rgba(255,255,255,.15); animation: mmUp .5s cubic-bezier(.2,.9,.25,1) both; }
