@@ -203,8 +203,8 @@ export default function DesktopNav({ currentPage, cartCount, open, onOpenChange,
 
             <a href="/discovery-set" className="dn-gift" onClick={go("discovery-set")}>
               <span className="dn-vials" aria-hidden>
-                {["calantha", "mirai", "purple-oud", "deep-crush", "rich"].map((id, i) => (
-                  <img key={id} src={`/xmas/disc/vial-${id}.webp`} alt="" style={{ transform: `rotate(${(i - 2) * 11}deg) translateY(${Math.abs(i - 2) * 5}px)` }} />
+                {["calantha", "mirai", "purple-oud", "deep-crush", "rich", "seductive"].map((id, i) => (
+                  <img key={id} src={`/discovery/open/vial-${id}.webp`} alt="" width={200} height={1180} loading="lazy" style={{ transform: `rotate(${(i - 2.5) * 4.5}deg) translateY(${Math.abs(i - 2.5) * 3}px)` }} />
                 ))}
               </span>
               <b>{XMAS ? "The Secret Santa gift" : "The Discovery Set"}</b>
@@ -277,7 +277,7 @@ const CSS = `
 .dn-gift { display:flex; flex-direction:column; justify-content:flex-end; padding:20px; border-radius:18px; border:1px solid rgba(217,180,90,.55); color:#fff; text-decoration:none; overflow:hidden;
   background:radial-gradient(90% 55% at 50% 22%, rgba(245,214,138,.32), transparent 70%), linear-gradient(160deg,#8a1326,#4a0913); }
 .dn-vials { display:flex; align-items:flex-end; justify-content:center; flex:1; min-height:150px; padding-bottom:22px; }
-.dn-vials img { height:124px; width:auto; margin:0 -5px; transform-origin:bottom center; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); transition:transform .4s; }
+.dn-vials img { height:150px; width:auto; margin:0 1px; transform-origin:bottom center; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); transition:transform .4s; }
 .dn-gift b { font-family:var(--font-display); font-size:21px; font-weight:700; line-height:1.1; letter-spacing:-.015em; } .dn-gift > span:not(.dn-vials) { margin-top:5px; font-size:13px; color:rgba(255,255,255,.8); }
 .dn-gift em { margin-top:12px; align-self:flex-start; padding:6px 14px; border-radius:999px; background:#f5d68a; color:#1a1206; font-style:normal; font-size:14px; font-weight:800; }
 @media (max-width:1240px) { .dn-inner { grid-template-columns:168px minmax(0,1fr) 196px; gap:20px; } .dn-bottles img { height:88px; } .dn-bottles b { font-size:12.5px; } .dn-sizes span { font-size:11.5px; } .dn-vials img { height:104px; } }
