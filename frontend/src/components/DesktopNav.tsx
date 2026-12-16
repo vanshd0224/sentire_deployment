@@ -204,7 +204,7 @@ export default function DesktopNav({ currentPage, cartCount, open, onOpenChange,
             <a href="/discovery-set" className="dn-gift" onClick={go("discovery-set")}>
               <span className="dn-vials" aria-hidden>
                 {["calantha", "mirai", "purple-oud", "deep-crush", "rich", "seductive"].map((id, i) => (
-                  <img key={id} src={`/discovery/open/vial-${id}.webp`} alt="" width={200} height={1180} loading="lazy" style={{ transform: `rotate(${(i - 2.5) * 4.5}deg) translateY(${Math.abs(i - 2.5) * 3}px)` }} />
+                  <img key={id} src={`/discovery/open/vial-${id}.webp?v=2`} alt="" width={200} height={1180} loading="lazy" style={{ transform: `rotate(${(i - 2.5) * 4.5}deg) translateY(${Math.abs(i - 2.5) * 3}px)` }} />
                 ))}
               </span>
               <b>{XMAS ? "The Secret Santa gift" : "The Discovery Set"}</b>

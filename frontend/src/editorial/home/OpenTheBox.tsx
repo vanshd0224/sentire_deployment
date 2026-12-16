@@ -540,7 +540,7 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
               className={`ob-vial${open && i === active ? " on" : ""}`}
               onClick={() => (open ? pick(i, true) : play())}
             >
-              <img src={`${ART}/vial-${f.id}.webp`} width={200} height={1180} alt="" loading="lazy" decoding="async" draggable={false} />
+              <img src={`${ART}/vial-${f.id}.webp?v=2`} width={200} height={1180} alt="" loading="lazy" decoding="async" draggable={false} />
             </button>
           ))}
         </div>
