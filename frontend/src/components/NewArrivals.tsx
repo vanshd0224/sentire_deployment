@@ -4,8 +4,8 @@ import SectionHeading from "./SectionHeading";
 import type { CartItem } from "./CartDrawer";
 import { ALL_PERFUMES, PerfumeProduct } from "../data/perfumes";
 
-// new in the house, and none of them already shown in Best sellers
-const NEW_IDS = ["rich", "herrlich", "midnight", "zephyrine"];
+// four of the five on the New arrivals page (Calantha is in Best sellers, just above)
+const NEW_IDS = ["rich", "purple-oud", "herrlich", "midnight"];
 
 interface NewArrivalsProps {
   onSelectProduct?: (product: PerfumeProduct, size?: number) => void;

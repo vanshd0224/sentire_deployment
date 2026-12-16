@@ -132,36 +132,25 @@ export default function ChristmasHero({
       sl.style.width = `${w}px`;
       return { r, W: r.width, sw: w, sh: w * SLEIGH_AR, y0: isPhone ? 16 : Math.max(18, r.height * 0.04), isPhone };
     };
-    /** Santa crosses from right to left, `s` his size. */
-    const cross = (g: ReturnType<typeof size>, s: number, y: number, ms: number, o: number) => {
+    /** Santa crosses from right to left, once: a second pass ran over the words he wrote. */
+    const cross = (g: ReturnType<typeof size>, ms: number) => {
       const from = g.W + 30;
-      const to = -(g.sw * s + 30);
+      const to = -(g.sw + 30);
       const a = play(
         sl,
-        [
-          { transform: `translate3d(${from}px,${y}px,0) scale(${s})`, opacity: o },
-          { transform: `translate3d(${to}px,${y}px,0) scale(${s})`, opacity: o },
-        ],
+        [{ transform: `translate3d(${from}px,${g.y0}px,0)` }, { transform: `translate3d(${to}px,${g.y0}px,0)` }],
         { duration: ms },
       );
       sl.classList.add("is-on");
-      a.onfinish = () => {
-        sl.classList.remove("is-on");
-        after(s < 1 ? 18000 : 12000, again);
-      };
+      a.onfinish = () => sl.classList.remove("is-on");
       return (x: number) => ((from - x) / (from - to)) * ms; // when his left edge is at x
-    };
-    const again = () => {
-      if (!visible || document.hidden) return void after(6000, again);
-      const g = size();
-      cross(g, 0.42, g.y0 * 0.6, g.isPhone ? 7000 : 9000, 0.85);
     };
 
     const intro = () => {
       started = true;
       const g = size();
       const ms = g.isPhone ? 4800 : 6400;
-      const when = cross(g, 1, g.y0, ms, 1);
+      const when = cross(g, ms);
 
       // the spray writes the words right behind the bottle: the window slides
       // in from the right while its contents slide back by as much
@@ -409,7 +398,7 @@ export default function ChristmasHero({
         }
       >
         <div className="xh-glow" style={{ top: `${MOUTH * 100}%` }} aria-hidden />
-        <SackOfferFan open={phase === "open"} phone={phone} onShop={() => onNavigate?.("perfumes", { size: 50 })} />
+        <SackOfferFan open={phase === "open"} phone={phone} at={stage.x} onShop={() => onNavigate?.("perfumes", { size: 50 })} />
         <div ref={sackBox} className="absolute inset-0" aria-hidden>
           <span className="xh-shadow" />
           <span ref={thump} className="xh-thump" />
@@ -454,20 +443,33 @@ export default function ChristmasHero({
   );
 }
 
-/** The Christmas offers: they fly out of the open sack one by one and fan out above it. */
+/** The two main Christmas offers (the bag works out the rest): they fly out of the open sack one by one and fan out above it. */
 const SACK_OFFERS = [
   ["Any 3 × 50 ml", "₹2,999"],
-  ["2 × 50 ml under ₹2,200", "₹2,199"],
-  ["2 × 50 ml of ₹2,200+", "Discovery Set free"],
   ["With a 50 ml", "10 ml free"],
 ];
-function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; onShop: () => void }) {
-  // where each tag settles, from the sack's mouth (px) and its tilt
-  const spots = phone
-    ? [[-86, -50, -4], [86, -50, 4]] // two, so they stay clear of the buttons above
-    : [[-250, -70, -9], [-100, -155, -3], [100, -155, 3], [250, -70, 9]];
+function SackOfferFan({ open, phone, at, onShop }: { open: boolean; phone: boolean; at: number; onShop: () => void }) {
+  const mouth = useRef<HTMLDivElement | null>(null);
+  const [spot, setSpot] = useState({ x: 106, y: -30 });
+  // Where the tags settle, from the sack's mouth (px): measured, so they stay
+  // below the buttons (which sit lower on phones with large text) and on screen.
+  useEffect(() => {
+    const fit = () => {
+      const m = mouth.current?.getBoundingClientRect();
+      const buttons = mouth.current?.closest(".xh")?.querySelectorAll(".xh-copy .xh-btn");
+      if (!m || !buttons?.length) return;
+      const w = document.documentElement.clientWidth;
+      const x = phone ? Math.min(106, w / 2 - 52) : Math.min(135, w - at - 74);
+      const under = buttons[buttons.length - 1].getBoundingClientRect().bottom + 36 - m.top;
+      setSpot({ x, y: phone ? Math.round(Math.min(40, Math.max(-30, under))) : -95 });
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [open, phone, at]); // `at`: the middle of the sack
+  const spots = [[-spot.x, spot.y, -5], [spot.x, spot.y, 5]];
   return (
-    <div className="xh-of" style={{ top: `${MOUTH * 100}%` }}>
+    <div ref={mouth} className="xh-of" style={{ top: `${MOUTH * 100}%` }}>
       <style>{`
         .xh-of { position:absolute; left:50%; width:0; height:0; z-index:4; }
         .xh-of-tag { position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; gap:2px; white-space:nowrap;
@@ -486,7 +488,7 @@ function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; 
         @keyframes xhOfSwing { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
         @media (prefers-reduced-motion: reduce) { .xh-of-tag { transition:none; } .xh-of-tag .sw { animation:none; } }
       `}</style>
-      {(phone ? [SACK_OFFERS[0], SACK_OFFERS[3]] : SACK_OFFERS).map(([a, b], i) => {
+      {SACK_OFFERS.map(([a, b], i) => {
         const [x, y, r] = spots[i];
         return (
           <button
