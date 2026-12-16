@@ -60,7 +60,11 @@ export default function CouponBox({ bag, id }: { bag: Bag; id: string }) {
     );
 
   return (
-    <div className="space-y-2">
+    <details className="group" open={Boolean(error) || undefined}>
+      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between text-[13px] font-bold text-[#111] [&::-webkit-details-marker]:hidden">
+        Have a coupon? <span aria-hidden className="text-[17px] font-normal transition-transform group-open:rotate-45">+</span>
+      </summary>
+      <div className="space-y-2 pt-1">
       <div className="flex flex-wrap gap-1.5">
         {chips.map((c) => (
           <button
@@ -98,7 +102,8 @@ export default function CouponBox({ bag, id }: { bag: Bag; id: string }) {
         </button>
       </div>
       {error && <p role="alert" className="text-[12px] font-medium text-red-600">{error}</p>}
-    </div>
+      </div>
+    </details>
   );
 }
 

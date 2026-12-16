@@ -22,13 +22,10 @@ const baseItems = [
   },
 ];
 
-// Christmas: the hamper offers lead the bar
+// Christmas: one main offer leads the bar; the bag works out the rest
 const xmasItems = [
   { text: "🎄 CHRISTMAS: ANY 3 × 50 ML FOR ₹2,999", icon: "" },
-  { text: "🎁 2 × 50 ML UNDER ₹2,200 FOR ₹2,199", icon: "" },
-  { text: "BUY 2 × 50 ML OF ₹2,200+, GET A DISCOVERY SET FREE", icon: "" },
   { text: "FREE 10 ML WITH A 50 ML", icon: "" },
-  { text: "🎅 CODE SECRETSANTA: EXTRA 7% OFF", icon: "" },
   { text: "5% OFF WHEN YOU PAY ONLINE: UPI, CARDS & MORE", icon: "" },
   { text: "COMPLIMENTARY SHIPPING ON ALL ORDERS ABOVE ₹999", icon: "" },
 ];

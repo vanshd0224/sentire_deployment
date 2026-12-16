@@ -464,7 +464,7 @@ const SACK_OFFERS = [
 function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; onShop: () => void }) {
   // where each tag settles, from the sack's mouth (px) and its tilt
   const spots = phone
-    ? [[-80, -118, -5], [80, -118, 5], [-86, -62, -3], [86, -62, 3]]
+    ? [[-86, -50, -4], [86, -50, 4]] // two, so they stay clear of the buttons above
     : [[-250, -70, -9], [-100, -155, -3], [100, -155, 3], [250, -70, 9]];
   return (
     <div className="xh-of" style={{ top: `${MOUTH * 100}%` }}>
@@ -486,7 +486,7 @@ function SackOfferFan({ open, phone, onShop }: { open: boolean; phone: boolean; 
         @keyframes xhOfSwing { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
         @media (prefers-reduced-motion: reduce) { .xh-of-tag { transition:none; } .xh-of-tag .sw { animation:none; } }
       `}</style>
-      {SACK_OFFERS.map(([a, b], i) => {
+      {(phone ? [SACK_OFFERS[0], SACK_OFFERS[3]] : SACK_OFFERS).map(([a, b], i) => {
         const [x, y, r] = spots[i];
         return (
           <button

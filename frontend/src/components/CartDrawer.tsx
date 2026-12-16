@@ -908,7 +908,6 @@ export default function CartDrawer({
                 </div>{" "}
                 {/* ══  PROMINENT COUPON & DISCOUNTS CARD ══════════════════════ */}
                 <div className="mt-5 space-y-2.5 rounded-[4px] border border-[color:var(--accent)]/35 bg-white p-4 shadow-sm">
-                  <h4 className="text-sm font-bold text-[#111111]">Have a coupon?</h4>
                   <CouponBox bag={bag} id="cartdrawer-coupon" />
                   {note && <p role="status" className="text-[12px] font-bold text-[#6b1422]">✓ {note}</p>}
                 </div>

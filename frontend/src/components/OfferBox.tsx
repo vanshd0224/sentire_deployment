@@ -1,4 +1,4 @@
-import { offerBadge, OFFERS_ON } from "../utils/offers";
+import { offerKind, OFFERS_ON } from "../utils/offers";
 
 /**
  * On a product: the Christmas offer this bottle is part of, with the sale's
@@ -6,12 +6,10 @@ import { offerBadge, OFFERS_ON } from "../utils/offers";
  */
 export default function OfferBox({ size, price }: { size?: number; price?: number }) {
   if (!OFFERS_ON) return null;
-  const mine = offerBadge(size, price);
+  const kind = price ? offerKind({ size, price, quantity: 1 }) : null;
   const all = [
-    "Any 3 × 50 ml for ₹2,999",
     "2 × 50 ml under ₹2,200 for ₹2,199",
     "2 × 50 ml of ₹2,200+ → Discovery Set free",
-    "Free 10 ml with a 50 ml",
   ];
   return (
     <div
@@ -23,17 +21,23 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
         <span className="text-[11px] text-[#f5d68a]">Ends 6 Jan</span>
       </div>
       <div className="px-3 py-2.5 text-[#1a1206]">
-        {mine ? (
-          <p className="font-bold text-[#7d0f1f]">✦ This bottle: {mine.line}</p>
-        ) : (
-          <p className="font-bold text-[#7d0f1f]">✦ Choose 50 ml to unlock the Christmas offers</p>
-        )}
-        <ul className="mt-1.5 grid gap-0.5 text-[11.5px] text-[#1a1206]/75">
-          {all.map((t) => (
-            <li key={t}>• {t}</li>
-          ))}
-        </ul>
-        <p className="mt-1.5 text-[11px] text-[#1a1206]/60">3 for ₹2,999 doesn’t combine with any other free gift. Otherwise each bottle counts towards one offer. Your bag applies the best price, and you can change it there.</p>
+        <p className="text-[14px] font-bold text-[#7d0f1f]">Any 3 × 50 ml for ₹2,999</p>
+        <p className="mt-0.5">
+          {kind === "low" || kind === "high"
+            ? "Buying just this one? A 10 ml comes free with it."
+            : kind === "mini"
+              ? "This 10 ml is free when you buy a 50 ml."
+              : "Choose a 50 ml and a 10 ml comes free with it."}
+        </p>
+        <details className="mt-1.5 text-[11.5px] text-[#1a1206]/75">
+          <summary className="cursor-pointer py-1 font-semibold underline underline-offset-2">More offers</summary>
+          <ul className="grid gap-0.5">
+            {all.map((t) => (
+              <li key={t}>• {t}</li>
+            ))}
+          </ul>
+          <p className="mt-1.5">Your bag applies the best price by itself. 3 for ₹2,999 doesn’t come with a free gift.</p>
+        </details>
       </div>
     </div>
   );

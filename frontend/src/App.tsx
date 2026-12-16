@@ -161,18 +161,23 @@ export default function App() {
     return () => window.removeEventListener("sentire:discount-choice", on);
   }, []);
 
+  const justAdded = useRef({ name: "", img: "", at: 0 }); // the customer's own last add
   // Christmas gifts the bag has earned go in by themselves (and come out if
   // they stop being free)
   useEffect(() => {
     const r = settleGifts(cartItems, ALL_PERFUMES);
     if (!r) return;
     setCartItems(r.items);
-    if (r.added.length)
+    if (r.added.length) {
+      // say what they added first, then the gift that came with it
+      const gift = `free ${r.added.map((g) => g.name).join(" + ")}`;
+      const own = Date.now() - justAdded.current.at < 1500 ? justAdded.current : null;
       setCartToast({
         id: Date.now(),
-        message: `🎁 Free ${r.added.map((g) => g.name).join(" + ")} added to your bag`,
-        img: r.added[0].image,
+        message: own ? `${own.name} + ${gift} 🎁 added` : `🎁 F${gift.slice(1)} added to your bag`,
+        img: own?.img || r.added[0].image,
       });
+    }
   }, [cartItems, discountTick]);
 
   useEffect(() => {
@@ -643,9 +648,11 @@ export default function App() {
     // the Christmas effects send a little gift into the bag
     window.dispatchEvent(new CustomEvent("sentire:added"));
     // Stay on current page, update cart count badge, and show toast notification!
+    const label = safeSize === 36 || /\bml\b/i.test(safeName) ? safeName : `${safeName} ${safeSize} ml`;
+    justAdded.current = { name: label, img: safeImage, at: Date.now() };
     setCartToast({
       id: Date.now(),
-      message: `Added ${safeName} to Bag!`,
+      message: `${label} added to your bag`,
       img: safeImage,
     });
   };
@@ -755,6 +762,7 @@ export default function App() {
             onUpdateCartQuantity={handleUpdateCartQuantity}
             onOpenCart={() => handleNavigate("cart")}
             onSelectProduct={handleOpenProductModal}
+            onDiscovery={() => handleNavigate("discovery-set")}
             allProducts={ALL_PERFUMES}
           />
         )}
@@ -889,11 +897,6 @@ export default function App() {
               onReelStateChange={setIsReelOpen}
             />
             <RetailerBadges />
-            <OpenTheBox
-              onAddToCart={handleAddToCart}
-              onOpenCart={() => handleNavigate("cart")}
-              onExplore={() => handleNavigate("discovery-set")}
-            />
             <div className="cv-section">
             <BestSellers
               cartItems={cartItems}
@@ -903,6 +906,11 @@ export default function App() {
               onSelectProduct={handleOpenProductModal}
             />
             </div>
+            <OpenTheBox
+              onAddToCart={handleAddToCart}
+              onOpenCart={() => handleNavigate("cart")}
+              onExplore={() => handleNavigate("discovery-set")}
+            />
             <div className="cv-section">
             <NewArrivals
               cartItems={cartItems}
@@ -995,12 +1003,12 @@ export default function App() {
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[color:var(--accent)] tracking-wide truncate">
+                <p className="text-xs font-bold text-[color:var(--accent)] tracking-wide line-clamp-2">
                   {cartToast.message}
                 </p>
                 <p className="text-[10px] max-sm:text-[12px] text-white/70 font-medium">
-                  Cart Updated ({totalCartCount} item
-                  {totalCartCount === 1 ? "" : "s"})
+                  {totalCartCount} item
+                  {totalCartCount === 1 ? "" : "s"} in your bag
                 </p>
               </div>
             </div>

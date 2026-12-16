@@ -295,7 +295,7 @@ export default function PerfumesPage({
         </div>
       )}
       {/* ── MOBILE EDITORIAL HERO ── */}
-      <section className="block sm:hidden border-b border-black/5 bg-gradient-to-b from-[#f4eee5] via-[#f2f2f0] to-[#f2f2f0] pt-6 pb-6 px-4">
+      <section className="block sm:hidden border-b border-black/5 bg-gradient-to-b from-[#f4eee5] via-[#f2f2f0] to-[#f2f2f0] pt-8 pb-3 px-4">
         {" "}
         <div className="flex items-center gap-2 text-[9px] max-sm:text-[12px] uppercase tracking-[0.06em] text-ink/40 mb-2">
           {" "}
@@ -309,78 +309,9 @@ export default function PerfumesPage({
           <span className="text-[color:var(--accent)]/50">•</span>{" "}
           <span className="text-ink font-semibold">Perfume Library</span>{" "}
         </div>{" "}
-        <span className="inline-block rounded-full border border-[color:var(--accent)]/40 bg-[#6b1422]/10 px-2.5 py-0.5 text-[8px] max-sm:text-[12px] font-bold uppercase tracking-[0.06em] text-[color:var(--accent)] mb-2">
-          {" "}
-          SENTIRE BY PC
-        </span>{" "}
         <h2 className="font-display text-2xl text-ink font-normal leading-tight tracking-tight">
-          {" "}
           The Perfume Library
-        </h2>{" "}
-        <p className="mt-1.5 text-xs text-ink/65 leading-relaxed font-light">
-          {" "}
-          An extraordinary repertoire of artisanal extraits and eau de parfums
-          crafted with rare botanicals and noble woods.
-        </p>{" "}
-        {/* Fraganote-inspired Horizontal Scrollable Quick Filter Chips */}
-        <div className="mt-4 flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
-          {" "}
-          <button
-            onClick={() => setSelectedCategory("all")}
-            className={`on-dark shrink-0 rounded-full px-3.5 py-1.5 text-[9px] max-sm:text-[12px] font-bold tracking-wider uppercase transition-all ${
-              selectedCategory === "all"
-                ? "bg-[#111111] text-[color:var(--accent)] shadow-xs"
-                : "bg-white border border-black/10 text-ink/70"
-            }`}
-          >
-            {" "}
-            All Fragrances
-          </button>{" "}
-          <button
-            onClick={() => setSelectedCategory("bestsellers")}
-            className={`on-dark shrink-0 rounded-full px-3.5 py-1.5 text-[9px] max-sm:text-[12px] font-bold tracking-wider uppercase transition-all ${
-              selectedCategory === "bestsellers"
-                ? "bg-[#111111] text-[color:var(--accent)] shadow-xs"
-                : "bg-white border border-black/10 text-ink/70"
-            }`}
-          >
-            {" "}
-            Bestsellers
-          </button>{" "}
-          <button
-            onClick={() => setSelectedCategory("woody-oud")}
-            className={`on-dark shrink-0 rounded-full px-3.5 py-1.5 text-[9px] max-sm:text-[12px] font-bold tracking-wider uppercase transition-all ${
-              selectedCategory === "woody-oud"
-                ? "bg-[#111111] text-[color:var(--accent)] shadow-xs"
-                : "bg-white border border-black/10 text-ink/70"
-            }`}
-          >
-            {" "}
-            Woody & Oud
-          </button>{" "}
-          <button
-            onClick={() => setSelectedCategory("fresh-aquatic")}
-            className={`on-dark shrink-0 rounded-full px-3.5 py-1.5 text-[9px] max-sm:text-[12px] font-bold tracking-wider uppercase transition-all ${
-              selectedCategory === "fresh-aquatic"
-                ? "bg-[#111111] text-[color:var(--accent)] shadow-xs"
-                : "bg-white border border-black/10 text-ink/70"
-            }`}
-          >
-            {" "}
-            Fresh Aquatic
-          </button>{" "}
-          <button
-            onClick={() => setSelectedCategory("floral-gourmand")}
-            className={`on-dark shrink-0 rounded-full px-3.5 py-1.5 text-[9px] max-sm:text-[12px] font-bold tracking-wider uppercase transition-all ${
-              selectedCategory === "floral-gourmand"
-                ? "bg-[#111111] text-[color:var(--accent)] shadow-xs"
-                : "bg-white border border-black/10 text-ink/70"
-            }`}
-          >
-            {" "}
-            Floral & Gourmand
-          </button>{" "}
-        </div>{" "}
+        </h2>
       </section>{" "}
       {/* ── LUXURY EDITORIAL HERO DESKTOP ── */}
       <section
@@ -558,7 +489,7 @@ export default function PerfumesPage({
         </div>{" "}
       </section>{" "}
       {/* ── CONTROL BAR & QUICK CATEGORIES ── */}
-      <section className="border-b border-black/8 bg-[#f2f2f0] px-6 lg:px-16 py-3.5 transition-all">
+      <section className="border-b border-black/8 bg-[#f2f2f0] px-4 sm:px-6 lg:px-16 py-2.5 sm:py-3.5 transition-all">
         {" "}
         <div className="mx-auto max-w-[1400px] flex items-center justify-between gap-4 overflow-x-auto scrollbar-none">
           {" "}
@@ -673,17 +604,17 @@ export default function PerfumesPage({
             {/* Purple Oud banner removed; it is in the grid below */}
             {/* ── SECTION 2: AVAILABLE IN 10 / 30 / 50 ML ── */}
             {filteredAllSizes.length > 0 && (
-              <section className="space-y-8">
+              <section className="space-y-4 sm:space-y-8">
                 {" "}
                 <div className="flex items-end justify-between border-b border-black/10 pb-4">
                   {" "}
                   <div>
                     {" "}
-                    <span className="text-[10px] max-sm:text-[12px] font-bold uppercase tracking-[0.06em] text-gold block mb-1">
+                    <span className="text-[10px] max-sm:text-[12px] font-bold uppercase tracking-[0.06em] text-gold hidden sm:block mb-1">
                       {" "}
                       SIGNATURE COLLECTION
                     </span>{" "}
-                    <h2 className="font-display text-2xl sm:text-3xl text-ink font-normal tracking-tight">
+                    <h2 className="font-display text-[15px] sm:text-3xl text-ink font-normal tracking-tight">
                       {" "}
                       Available in 10 / 30 / 50 ML
                     </h2>{" "}

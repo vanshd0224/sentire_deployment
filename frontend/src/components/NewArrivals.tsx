@@ -4,73 +4,8 @@ import SectionHeading from "./SectionHeading";
 import type { CartItem } from "./CartDrawer";
 import { ALL_PERFUMES, PerfumeProduct } from "../data/perfumes";
 
-interface ProductItem {
-  id: string;
-  name: string;
-  notes: string;
-  image: string;
-  badge: string;
-  rating: number;
-  reviewsCount: number;
-  prices: Record<number, { price: number; originalPrice: number }>;
-}
-
-const products: ProductItem[] = [
-  {
-    id: "rich",
-    name: "RICH",
-    notes: "Opulent Bergamot • Spiced Rose • Velvet Amber Musk",
-    image: "/assets/rich.png?v=12",
-    badge: "New Launch",
-    rating: 4.93,
-    reviewsCount: 51,
-    prices: {
-      10: { price: 559, originalPrice: 779 },
-      30: { price: 1287, originalPrice: 1809 },
-      50: { price: 1593, originalPrice: 5259 },
-    },
-  },
-  {
-    id: "purple-oud",
-    name: "PURPLE OUD",
-    notes: "Smoky Cambodian Oud • Fiery Saffron • Amethyst Rose",
-    image: "/assets/perfumes/purple-oud-50ml-2.png?v=3",
-    badge: "Exclusive",
-    rating: 4.95,
-    reviewsCount: 60,
-    prices: {
-      50: { price: 1489, originalPrice: 4859 },
-    },
-  },
-  {
-    id: "calantha",
-    name: "CALANTHA",
-    notes: "Blooming Florals • Jasmine • Sandalwood Amber",
-    image: "/assets/calantha.png?v=12",
-    badge: "New Release",
-    rating: 4.88,
-    reviewsCount: 52,
-    prices: {
-      10: { price: 399, originalPrice: 449 },
-      30: { price: 900, originalPrice: 1409 },
-      50: { price: 1085, originalPrice: 4539 },
-    },
-  },
-  {
-    id: "herrlich",
-    name: "HERRLICH",
-    notes: "Fresh Bergamot • Jasmine Rose • Dark Chocolate",
-    image: "/assets/herrlich.png?v=12",
-    badge: "New Launch",
-    rating: 4.92,
-    reviewsCount: 46,
-    prices: {
-      10: { price: 550, originalPrice: 639 },
-      30: { price: 1499, originalPrice: 2129 },
-      50: { price: 2196, originalPrice: 6069 },
-    },
-  },
-];
+// new in the house, and none of them already shown in Best sellers
+const NEW_IDS = ["rich", "herrlich", "midnight", "zephyrine"];
 
 interface NewArrivalsProps {
   onSelectProduct?: (product: PerfumeProduct, size?: number) => void;
@@ -125,8 +60,8 @@ export default function NewArrivals({
           </button>{" "}
         </div>{" "}
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-          {products.map((p, i) => {
-            const perfume = ALL_PERFUMES.find((ap) => ap.id === p.id);
+          {NEW_IDS.map((id, i) => {
+            const perfume = ALL_PERFUMES.find((ap) => ap.id === id);
             if (!perfume) return null;
             return (
               <ProductCard
@@ -134,7 +69,7 @@ export default function NewArrivals({
                 product={perfume}
                 index={i}
                 onAddToCart={(item, size, price) =>
-                  onAddToCart?.(item, size ?? 50, price ?? item.price)
+                  onAddToCart?.(item, size ?? perfume.sizes[perfume.sizes.length - 1], price ?? item.price)
                 }
                 onSelectProduct={(_, size) => onSelectProduct?.(perfume, size)}
               />

@@ -214,11 +214,27 @@ function giftSeed(): number {
   } catch {}
   return seedHere;
 }
+// scents the customer asked for as their free 10 ml, in place of ours
+const GIFT_PICKS = "sentire_gift_picks";
+function giftPicks(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(GIFT_PICKS) || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+export function saveGiftPicks(ids: string[]) {
+  try {
+    localStorage.setItem(GIFT_PICKS, JSON.stringify(ids));
+  } catch {}
+}
 /** The bag was emptied: the next one gets other gifts. */
 export function newGiftSeed() {
   seedHere = 0;
   try {
     localStorage.removeItem(GIFT_SEED);
+    localStorage.removeItem(GIFT_PICKS);
   } catch {}
 }
 function shuffleKey(id: string, seed: number) {
@@ -234,13 +250,18 @@ function shuffleKey(id: string, seed: number) {
  */
 export function giftMinis<P extends GiftProduct>(lines: OfferLine[], catalog: P[]): P[] {
   const bottles = lines.filter((l) => offerKind(l) === "low" || offerKind(l) === "high").reduce((s, l) => s + l.quantity, 0);
-  if (!bottles) return [];
+  return bottles ? giftChoices(lines, catalog).slice(0, bottles) : [];
+}
+
+/** Every scent the free 10 ml can be, the ones this bag gets first. */
+export function giftChoices<P extends GiftProduct>(lines: OfferLine[], catalog: P[]): P[] {
   const bought = new Set(lines.filter((l) => !(l.autoGift && l.quantity === 1)).map((l) => l.productId));
   const seed = giftSeed();
+  const picks = giftPicks();
+  const rank = (id: string) => (picks.includes(id) ? picks.indexOf(id) : picks.length);
   return catalog
     .filter((p) => p.prices?.[10] && p.sizes?.includes(50) && p.sizes.includes(10) && !p.outOfStockSizes?.includes(10) && !bought.has(p.id))
-    .sort((a, b) => shuffleKey(a.id, seed) - shuffleKey(b.id, seed))
-    .slice(0, bottles);
+    .sort((a, b) => rank(a.id) - rank(b.id) || shuffleKey(a.id, seed) - shuffleKey(b.id, seed));
 }
 
 /** A free 10 ml the bag has earned but doesn't hold (the customer took it out), or null. */

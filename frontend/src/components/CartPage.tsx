@@ -7,6 +7,9 @@ import { isLoggedIn } from "../utils/account";
 import { createOrGetShopifyCheckoutUrl } from "../utils/shopifyCart";
 import { isShiprocketCheckoutOn, startShiprocketCheckout, warmShiprocketCheckout } from "../utils/shiprocketCheckout";
 import { ALL_PERFUMES } from "../data/perfumes";
+import { swapGift } from "../utils/autoGifts";
+import { giftChoices } from "../utils/offers";
+import { arrivalNote } from "../utils/arrival";
 import { auth } from "../lib/firebase";
 import { BACKEND_URL } from "../config/backend";
 
@@ -323,7 +326,7 @@ export default function CartPage({
         {" "}
         {/*  DYNAMIC FREE DELIVERY BANNER (MATCHING IMAGE 3) */}
         <div
-          className={`mb-6 border-y border-[color:var(--color-rule)] py-4 text-center text-ink ${
+          className={`mb-6 border-y border-[color:var(--color-rule)] py-3 text-center text-ink ${
             items.length === 0 ? "hidden" : ""
           }`}
         >
@@ -331,17 +334,7 @@ export default function CartPage({
           {isFreeShippingUnlocked ? (
             <div>
               {" "}
-              <p className="text-sm sm:text-base font-medium text-ink">
-                {" "}
-                Congratulations! You have unlocked{" "}
-                <strong className="underline decoration-2">
-                  FREE Express Delivery!
-                </strong>{" "}
-              </p>{" "}
-              <p className="mt-1 ed-label">
-                {" "}
-                Complimentary shipping applied to your signature order
-              </p>{" "}
+              <p className="text-sm sm:text-base font-medium text-ink">✓ Free delivery on this order</p>
             </div>
           ) : (
             <div>
@@ -357,7 +350,7 @@ export default function CartPage({
                   free delivery
                 </strong>{" "}
               </p>{" "}
-              <p className="mt-1 ed-label">(Threshold ₹999)</p>{" "}
+              <p className="mt-1 ed-label">On orders of ₹999 and above</p>{" "}
               <div className="mt-3 h-px w-full max-w-md mx-auto bg-[color:var(--color-rule)] overflow-hidden">
                 {" "}
                 <div
@@ -374,7 +367,7 @@ export default function CartPage({
             {" "}
             <div className="h-px w-16 bg-[#4f0e19]/40" />{" "}
             <h2 className="font-serif text-[clamp(1.75rem,4vw,2.5rem)] font-light text-[#111111]">
-              Your Atelier Bag is Empty
+              Your bag is empty
             </h2>{" "}
             <p className="text-[15px] leading-relaxed text-[#111111]/65 max-w-sm">
               Discover our rare 35%+ pure perfume oil extraits de parfum crafted
@@ -399,7 +392,7 @@ export default function CartPage({
                 {" "}
                 <h2 className="font-sans text-xl sm:text-2xl font-bold text-[#111111]">
                   {" "}
-                  Selected Fragrances ({totalCount})
+                  Your bag ({totalCount})
                 </h2>{" "}
                 {onClearCart && (
                   <button
@@ -532,6 +525,29 @@ export default function CartPage({
                           {/* Quantity Stepper & Remove */}
                           <div className="mt-3 flex items-center justify-between">
                             {" "}
+                            {item.autoGift && bag.free[index] === item.quantity ? (
+                              item.size === 10 ? (
+                                <label className="flex items-center gap-2 text-[12px] font-semibold text-[#111111]/70">
+                                  Scent
+                                  <select
+                                    aria-label="Choose your free 10 ml"
+                                    value={item.productId}
+                                    onChange={(e) => swapGift(items, item.productId, e.target.value)}
+                                    className="min-h-[36px] rounded-full border border-[#111111]/30 bg-white px-3 text-[13px] font-semibold text-[#111111]"
+                                  >
+                                    {giftChoices(items, ALL_PERFUMES)
+                                      .filter((p) => p.id === item.productId || !items.some((l) => l.productId === p.id && l.size === 10))
+                                      .map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                          {p.name}
+                                        </option>
+                                      ))}
+                                  </select>
+                                </label>
+                              ) : (
+                                <span />
+                              )
+                            ) : (
                             <div className="flex items-center rounded-full border border-[#111111]/30 bg-white px-2 py-0.5 gap-1.5">
                               {" "}
                               <button
@@ -557,7 +573,8 @@ export default function CartPage({
                               >
                                 +
                               </button>{" "}
-                            </div>{" "}
+                            </div>
+                            )}{" "}
                             <button
                               onClick={() =>
                                 onRemoveItem(item.productId, item.size)
@@ -576,18 +593,14 @@ export default function CartPage({
               </div>{" "}
               {/*  ₹200 CUSTOM LASER ENGRAVING MODULE (RESTRICTED TO 50ML BOTTLES ONLY) */}
               {engravingEligibleItems.length > 0 ? (
-                <div className="rounded-[4px] border border-[#111111]/15 bg-white p-4 shadow-sm space-y-3">
-                  {" "}
-                  <div>
-                    {" "}
-                    <h3 className="font-sans text-base font-bold text-[#111111]">
-                      {" "}
-                      Custom Laser Name & Date Engraving (+₹200)
-                    </h3>{" "}
-                    <p className="text-[10px] max-sm:text-[12px] text-[#4f0e19] font-bold mt-0.5">
-                      Exclusively available on 50ml signature Extrait bottles
-                    </p>{" "}
-                  </div>{" "}
+                <details className="group rounded-[4px] border border-[#111111]/15 bg-white px-4 shadow-sm">
+                  <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                    <span className="text-[14px] font-bold text-[#111111]">
+                      Engrave a name or date <span className="font-medium text-[#111111]/60">+₹200, on 50 ml</span>
+                    </span>
+                    <span aria-hidden className="text-[20px] leading-none transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <div className="space-y-3 pb-4">
                   <div>
                     {" "}
                     <select
@@ -651,23 +664,11 @@ export default function CartPage({
                     className="w-full rounded-[4px] border border-[#111111] bg-white py-2.5 text-center text-xs font-bold uppercase tracking-wider text-[#111111] hover:bg-black hover:text-white transition-all shadow-xs"
                   >
                     {" "}
-                    PREVIEW / APPLY ENGRAVING (+₹200)
+                    Add engraving (+₹200)
                   </button>{" "}
-                </div>
-              ) : (
-                <div className="rounded-[4px] border border-[#111111]/10 bg-white p-4 shadow-sm space-y-1">
-                  {" "}
-                  <h3 className="font-sans text-sm font-bold text-[#111111]">
-                    {" "}
-                    Custom Laser Name & Date Engraving (+₹200)
-                  </h3>{" "}
-                  <p className="text-xs text-[#111111]/70">
-                    {" "}
-                    Custom laser name & date engraving (+₹200) is exclusively
-                    available on <strong>50ml Extrait bottles</strong>.
-                  </p>{" "}
-                </div>
-              )}
+                  </div>
+                </details>
+              ) : null}
             </div>{" "}
             {/* RIGHT COLUMN: Order Summary & Checkout (5 Cols) */}
             <div className="lg:col-span-5 space-y-4">
@@ -677,12 +678,11 @@ export default function CartPage({
                 <div className="border-b border-[#111111]/10 pb-3 flex items-center justify-between">
                   {" "}
                   <h3 className="font-sans text-lg sm:text-xl font-bold text-[#111111]">
-                    Atelier Order Summary
+                    Order summary
                   </h3>{" "}
                 </div>{" "}
                 {/* Coupon: only what the customer enters */}
                 <div className="space-y-2">
-                  <p className="text-[13px] font-bold text-[#111111]">Have a coupon?</p>
                   <CouponBox bag={bag} id="cart-coupon" />
                   {note && <p role="status" className="text-[12px] font-bold text-[#6b1422]">✓ {note}</p>}
                 </div>
@@ -783,6 +783,16 @@ export default function CartPage({
                           </span>{" "}
                         </div>
                       )}
+                      {(() => {
+                        const a = arrivalNote(pincodeResult);
+                        return a && (
+                          <p className={`font-semibold ${a.christmas ? "text-[#17643a]" : "text-[#111111]"}`}>
+                            {a.text}
+                            {a.christmas === true && ", in time for Christmas 🎄"}
+                            {a.christmas === false && ", after Christmas"}
+                          </p>
+                        );
+                      })()}
                       <div className="flex items-center gap-1 text-[11px] max-sm:text-[12px] text-[#111111]/80">
                         {" "}
                         <span>

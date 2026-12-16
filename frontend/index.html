@@ -288,6 +288,10 @@
     pointer-events: none;
   }
 
+  /* resting on a button of the page: lean over the edge, so it stays tappable */
+  #sentire-suite-container.aside:not(:has(.active)) { transform: translateX(42px); }
+  #sentire-suite-container.aside .xmas-hint { display: none; }
+
   #sentire-suite-trigger:hover {
     transform: scale(1.08) translateY(-2px);
     box-shadow: 0 14px 42px rgba(79,14,25, 0.32), 0 0 30px rgba(107,20,34, 0.38);
@@ -669,8 +673,26 @@
       syncTop();
       suite.classList.add('is-scrolling');
       clearTimeout(restTimer);
-      restTimer = setTimeout(function() { suite.classList.remove('is-scrolling'); }, 900);
+      restTimer = setTimeout(function() { stepAside(); suite.classList.remove('is-scrolling'); }, 900);
     }, { passive: true });
+    // would it sit on a button? then it leans over the screen's edge
+    var stepAside = function() {
+      var t = document.getElementById('sentire-suite-trigger');
+      if (!t) return;
+      suite.classList.remove('aside');
+      var w = t.offsetWidth, r = suite.getBoundingClientRect();
+      if (r.left + r.width / 2 < innerWidth / 2) return; // dragged to the left: leave it there
+      var x = innerWidth - 14 - w, y = t.getBoundingClientRect().top;
+      var on = [[4, 4], [4, w / 2], [4, w - 4], [w / 2, 4], [w / 2, w - 4]].some(function(p) {
+        return document.elementsFromPoint(x + p[0], y + p[1]).some(function(el) {
+          var b = !suite.contains(el) && el.closest('button, select, input');
+          return b && b.offsetHeight < 80;
+        });
+      });
+      suite.classList.toggle('aside', on);
+    };
+    document.addEventListener('click', function() { setTimeout(stepAside, 900); }, { passive: true });
+    setTimeout(stepAside, 4000);
   }
 
   document.addEventListener('click', function(e) {

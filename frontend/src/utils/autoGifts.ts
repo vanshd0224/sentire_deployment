@@ -1,6 +1,6 @@
 import { couponRule } from "./coupons";
 import { currentDiscount, readChoice } from "./discountChoice";
-import { bestOffer, DISCOVERY_PRICE, giftMinis, newGiftSeed, OFFERS_ON, type OfferLine } from "./offers";
+import { bestOffer, DISCOVERY_PRICE, giftMinis, newGiftSeed, OFFERS_ON, saveGiftPicks, type OfferLine } from "./offers";
 
 /*
  * Christmas gifts go into the bag by themselves: the free Discovery Set
@@ -49,6 +49,14 @@ export function declineGift(item?: { productId: string; autoGift?: boolean }) {
   if (!item?.autoGift) return;
   const keys = readKeys();
   if (!keys.includes(giftKey(item))) writeKeys([...keys, giftKey(item)]);
+}
+
+/** Swap a free 10 ml for another scent: the bag settles its gifts again. */
+export function swapGift(items: { productId: string; size: number; quantity: number; autoGift?: boolean }[], from: string, to: string) {
+  const now = items.filter((i) => i.autoGift && i.quantity === 1 && i.size === 10).map((i) => i.productId);
+  saveGiftPicks(now.map((id) => (id === from ? to : id)));
+  undeclineGift({ productId: to, autoGift: true });
+  window.dispatchEvent(new CustomEvent("sentire:discount-choice"));
 }
 
 /** The customer put a gift back in themselves. */

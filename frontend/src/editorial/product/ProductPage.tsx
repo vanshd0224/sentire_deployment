@@ -8,6 +8,8 @@ import ProductCard from "../ProductCard";
 import { EASE_OUT_EXPO } from "../motion";
 import { BACKEND_URL } from "../../config/backend";
 import OfferBox from "../../components/OfferBox";
+import { arrivalNote } from "../../utils/arrival";
+import { DISCOVERY_PRICE } from "../../utils/offers";
 
 /*
  * The product page, in the house style: the bottle large on the left, the
@@ -35,6 +37,7 @@ interface ProductPageProps {
   onAddToCart?: (product: AddPayload, size: number, price: number) => void;
   onUpdateCartQuantity?: (productId: string, size: number, delta: number) => void;
   onOpenCart?: () => void;
+  onDiscovery?: () => void;
   onSelectProduct?: (product: PerfumeProduct, size?: number) => void;
   allProducts?: PerfumeProduct[];
 }
@@ -92,6 +95,7 @@ export default function ProductPage({
   onAddToCart,
   onUpdateCartQuantity,
   onOpenCart,
+  onDiscovery,
   onSelectProduct,
   allProducts = [],
 }: ProductPageProps) {
@@ -116,7 +120,7 @@ export default function ProductPage({
       return "";
     }
   });
-  const [delivery, setDelivery] = useState<{ text: string; cod?: boolean } | null>(null);
+  const [delivery, setDelivery] = useState<{ text: string; cod?: boolean; arrival?: ReturnType<typeof arrivalNote> } | null>(null);
   const [pinError, setPinError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [notify, setNotify] = useState("");
@@ -253,7 +257,7 @@ export default function ProductPage({
       );
       const data = await res.json();
       if (data?.success) {
-        setDelivery({ text: data.delivery_text || "Delivery available", cod: data.cod_available });
+        setDelivery({ text: data.delivery_text || "Delivery available", cod: data.cod_available, arrival: arrivalNote(data) });
         try {
           localStorage.setItem("sentire_user_pincode", p);
         } catch {}
@@ -269,6 +273,8 @@ export default function ProductPage({
       setChecking(false);
     }
   };
+
+  const arrival = delivery?.arrival;
 
   // reviews
   const reviews = useMemo(() => [...extraReviews, ...getPerfumeReviews(product.id)], [product.id, extraReviews]);
@@ -686,10 +692,16 @@ export default function ProductPage({
               )}
             </div>
 
+            {onDiscovery && (
+              <button type="button" onClick={onDiscovery} className="mt-3 min-h-[44px] w-full cursor-pointer text-center text-[13.5px] text-ink-soft">
+                Not sure yet? <span className="ed-link font-medium text-ink">Try six scents for {inr(DISCOVERY_PRICE)}</span>
+              </button>
+            )}
+
             {/* delivery */}
-            <form onSubmit={checkPin} className="mt-6">
-              <label htmlFor="pdp-pincode" className="ed-label">
-                Delivery
+            <form onSubmit={checkPin} className="mt-4">
+              <label htmlFor="pdp-pincode" className="text-[14px] font-medium">
+                When will it reach you?
               </label>
               <div className="mt-2 flex items-center gap-3 border-b border-rule focus-within:border-ink">
                 <input
@@ -716,16 +728,24 @@ export default function ProductPage({
                   {delivery.cod ? " · Cash on delivery available" : ""}
                 </p>
               )}
+              {arrival && (
+                <p className={`mt-1 text-[13px] font-medium ${arrival.christmas ? "text-[#17643a]" : "text-ink"}`}>
+                  {arrival.text}
+                  {arrival.christmas === true && ", in time for Christmas 🎄"}
+                  {arrival.christmas === false && ", after Christmas"}
+                </p>
+              )}
             </form>
 
             {/* assurances */}
-            <ul className="mt-6 grid grid-cols-3 border-y border-rule text-center">
+            <ul className="mt-6 grid grid-cols-2 gap-px border-y border-rule bg-rule text-center">
               {[
                 ["Ships in 24h", "from Jaipur"],
                 ["Free shipping", "over ₹999"],
+                ["Cash on delivery", "at eligible pincodes"],
                 ["Cruelty free", "IFRA-certified alcohol"],
-              ].map(([a, b], i) => (
-                <li key={a} className={`px-2 py-3.5 ${i ? "border-l border-rule" : ""}`}>
+              ].map(([a, b]) => (
+                <li key={a} className="bg-paper px-2 py-3.5">
                   <span className="block text-[12.5px] font-medium">{a}</span>
                   <span className="block text-[11.5px] text-stone">{b}</span>
                 </li>
@@ -936,14 +956,12 @@ export default function ProductPage({
                 <li key={r.id} className="border-b border-rule py-6">
                   <div className="flex items-center justify-between gap-3">
                     <Stars value={r.rating} className="text-ink" />
-                    <span className="text-[12px] text-stone">{r.date}</span>
+                    {/* the dates in our data never move ("Yesterday" every day): only a review just written shows one */}
+                    {r.id.startsWith("mine-") && <span className="text-[12px] text-stone">{r.date}</span>}
                   </div>
                   <p className="mt-3 text-[15px] font-medium leading-snug">{r.title}</p>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">{r.comment}</p>
-                  <p className="mt-3 text-[12px] text-ink-soft">
-                    {r.author}
-                    {r.verified && <span className="text-stone"> · Verified buyer</span>}
-                  </p>
+                  <p className="mt-3 text-[12px] text-ink-soft">{r.author}</p>
                 </li>
               ))}
             </ul>
