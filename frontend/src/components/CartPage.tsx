@@ -1,6 +1,8 @@
 import { useState, useMemo, useEffect, useRef, type MouseEvent } from "react";
 import OfferStrip from "./OfferStrip";
 import DiscountRow from "./DiscountRow";
+import EngraveLine from "./EngraveLine";
+import { ENGRAVING_FEE } from "../utils/engraving";
 import CouponBox, { LinePrice, PayOnlineNote } from "./CouponBox";
 import { useBag } from "../utils/useBag";
 import { isLoggedIn } from "../utils/account";
@@ -34,8 +36,9 @@ export interface CartItem {
 
 export interface CartPageProps {
   items: CartItem[];
-  onUpdateQuantity: (productId: string, size: number, delta: number) => void;
-  onRemoveItem: (productId: string, size: number) => void;
+  onUpdateQuantity: (productId: string, size: number, delta: number, lineId?: string) => void;
+  onRemoveItem: (productId: string, size: number, lineId?: string) => void;
+  onEngrave: (lineId: string, text: string, date: string) => void;
   onClearCart?: () => void;
   onAddToCart?: (item: any, size?: number, price?: number) => void;
   onNavigate?: (page: string) => void;
@@ -46,12 +49,12 @@ export default function CartPage({
   items,
   onUpdateQuantity,
   onRemoveItem,
+  onEngrave,
   onClearCart,
   onAddToCart,
   onNavigate,
 }: CartPageProps) {
   const bag = useBag(items);
-  const [note, setNote] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
 
   // checkout script ready before "Proceed to checkout" is pressed
@@ -75,11 +78,6 @@ export default function CartPage({
       window.removeEventListener("sentire_autostart_checkout", autostart);
     };
   }, []);
-
-  // Engraving state module
-  const [engraveTargetKey, setEngraveTargetKey] = useState<string>("");
-  const [engraveName, setEngraveName] = useState<string>("");
-  const [engraveDate, setEngraveDate] = useState<string>("");
 
   // Pincode Checker State
   const [pincodeInput, setPincodeInput] = useState<string>(() => {
@@ -159,7 +157,7 @@ export default function CartPage({
     if (item.size === newSize) return;
     const pData = ALL_PERFUMES.find((p) => p.id === item.productId);
     const newPrice = pData?.prices?.[newSize] ?? item.price;
-    onRemoveItem(item.productId, item.size);
+    onRemoveItem(item.productId, item.size, item.id);
     if (onAddToCart) {
       onAddToCart(
         { ...item, size: newSize, price: newPrice },
@@ -169,40 +167,7 @@ export default function CartPage({
     }
   };
 
-  const engravingEligibleItems = useMemo(
-    () => items.filter((i) => i.size === 50),
-    [items],
-  );
-
-  const handleApplyEngravingToTarget = () => {
-    if (!engraveName.trim()) return;
-    const targetItem =
-      engravingEligibleItems.find(
-        (i) => `${i.productId}-${i.size}` === engraveTargetKey,
-      ) || engravingEligibleItems[0];
-    if (!targetItem) return;
-
-    const basePrice = targetItem.isPersonalised
-      ? targetItem.price
-      : targetItem.price + 200;
-    if (onAddToCart) {
-      onAddToCart(
-        {
-          ...targetItem,
-          price: basePrice,
-          isPersonalised: true,
-          engravingText: engraveName.trim(),
-          engravingDate: engraveDate.trim(),
-        },
-        targetItem.size,
-        basePrice,
-      );
-    }
-    setNote(
-      `Personalised Engraving (+₹200) added to ${targetItem.name}!`,
-    );
-    setTimeout(() => setNote(null), 3000);
-  };
+  const engravedCount = items.reduce((n, i) => n + (i.isPersonalised ? i.quantity : 0), 0);
 
   const handleProceedToShopifyCheckout = async (e?: MouseEvent) => {
     if (items.length === 0 || isRedirecting) return;
@@ -443,15 +408,6 @@ export default function CartPage({
                             alt={item.name}
                             className="h-full w-full object-contain p-1"
                           />{" "}
-                          {item.isPersonalised && (
-                            <div className="on-dark absolute bottom-0.5 left-0.5 right-0.5 rounded bg-black/90 text-center text-[7px] font-bold text-[color:var(--accent)] truncate px-1 py-0.5 border border-[#4f0e19]/60 shadow">
-                              {" "}
-                              {item.engravingText}{" "}
-                              {item.engravingDate
-                                ? `• ${item.engravingDate}`
-                                : ""}
-                            </div>
-                          )}
                         </div>{" "}
                         {/* Info */}
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
@@ -473,17 +429,6 @@ export default function CartPage({
                                 <LinePrice price={item.price} quantity={item.quantity} free={bag.free[index]} />
                               </span>{" "}
                             </div>{" "}
-                            {/* Personalisation Badge */}
-                            {item.isPersonalised && (
-                              <div className="mt-1 flex items-center gap-1 text-[10px] max-sm:text-[12px] font-bold text-[#4f0e19]">
-                                {" "}
-                                <span>
-                                  {" "}
-                                  Laser Engraved: "{item.engravingText}{" "}
-                                  {item.engravingDate}" (+₹200)
-                                </span>{" "}
-                              </div>
-                            )}
                           </div>{" "}
                           {bag.free[index] === item.quantity && <p className="mt-1.5 text-[12px] font-semibold text-[#17643a]">Free Christmas gift</p>}
                           {/* Inline Size Switcher Pills (ONLY show available sizes for this perfume!) */}
@@ -492,6 +437,7 @@ export default function CartPage({
                               ?.toLowerCase()
                               .includes("discovery set") &&
                             availableSizes.length > 1 &&
+                            !item.isPersonalised && // only a 50 ml takes a name
                             !bag.free[index] && (
                               <div className="mt-2 flex items-center gap-1.5 flex-wrap">
                                 {" "}
@@ -556,6 +502,7 @@ export default function CartPage({
                                     item.productId,
                                     item.size,
                                     -1,
+                                    item.id,
                                   )
                                 }
                                 className="font-bold text-sm text-[#111111] hover:opacity-75 px-1"
@@ -567,7 +514,7 @@ export default function CartPage({
                               </span>{" "}
                               <button
                                 onClick={() =>
-                                  onUpdateQuantity(item.productId, item.size, 1)
+                                  onUpdateQuantity(item.productId, item.size, 1, item.id)
                                 }
                                 className="font-bold text-sm text-[#111111] hover:opacity-75 px-1"
                               >
@@ -577,7 +524,7 @@ export default function CartPage({
                             )}{" "}
                             <button
                               onClick={() =>
-                                onRemoveItem(item.productId, item.size)
+                                onRemoveItem(item.productId, item.size, item.id)
                               }
                               className="text-[11px] max-sm:text-[12px] text-red-600 font-semibold hover:underline"
                             >
@@ -587,88 +534,11 @@ export default function CartPage({
                           </div>{" "}
                         </div>{" "}
                       </div>{" "}
+                      {item.size === 50 && !bag.free[index] && <EngraveLine item={item} onEngrave={onEngrave} />}
                     </div>
                   );
                 })}
               </div>{" "}
-              {/*  ₹200 CUSTOM LASER ENGRAVING MODULE (RESTRICTED TO 50ML BOTTLES ONLY) */}
-              {engravingEligibleItems.length > 0 ? (
-                <details className="group rounded-[4px] border border-[#111111]/15 bg-white px-4 shadow-sm">
-                  <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                    <span className="text-[14px] font-bold text-[#111111]">
-                      Engrave a name or date <span className="font-medium text-[#111111]/60">+₹200, on 50 ml</span>
-                    </span>
-                    <span aria-hidden className="text-[20px] leading-none transition-transform group-open:rotate-45">+</span>
-                  </summary>
-                  <div className="space-y-3 pb-4">
-                  <div>
-                    {" "}
-                    <select
-                      value={
-                        engraveTargetKey ||
-                        `${engravingEligibleItems[0]?.productId}-${engravingEligibleItems[0]?.size}`
-                      }
-                      onChange={(e) => setEngraveTargetKey(e.target.value)}
-                      className="w-full rounded-[4px] border border-[#111111]/20 bg-[#f2f2f0] p-2.5 text-xs font-semibold text-[#111111] focus:border-[#4f0e19] focus:outline-none"
-                     id="cartpage-select-1" name="cartpage-select-1">
-                      {" "}
-                      {engravingEligibleItems.map((i) => {
-                        const cleanName = i.name
-                          .replace(/Extrait\s*\d+ml/gi, "")
-                          .trim();
-                        return (
-                          <option
-                            key={`${i.productId}-${i.size}`}
-                            value={`${i.productId}-${i.size}`}
-                          >
-                            {" "}
-                            Select Perfume: {cleanName} (50ml)
-                          </option>
-                        );
-                      })}
-                    </select>{" "}
-                  </div>{" "}
-                  <div className="grid grid-cols-2 gap-2">
-                    {" "}
-                    <div>
-                      {" "}
-                      <label className="block text-[10px] max-sm:text-[12px] font-bold uppercase tracking-wider text-[#111111]/70 mb-1">
-                        Name
-                      </label>{" "}
-                      <input
-                        type="text"
-                        maxLength={12}
-                        value={engraveName}
-                        onChange={(e) => setEngraveName(e.target.value)}
-                        placeholder="e.g. Vansh"
-                        className="w-full rounded-[4px] border border-[#111111]/20 p-2.5 text-xs font-semibold text-[#111111] focus:border-[#4f0e19] focus:outline-none"
-                       id="cartpage-input-2" name="cartpage-input-2"/>{" "}
-                    </div>{" "}
-                    <div>
-                      {" "}
-                      <label className="block text-[10px] max-sm:text-[12px] font-bold uppercase tracking-wider text-[#111111]/70 mb-1">
-                        Date
-                      </label>{" "}
-                      <input
-                        type="text"
-                        maxLength={10}
-                        value={engraveDate}
-                        onChange={(e) => setEngraveDate(e.target.value)}
-                        placeholder="e.g. 11.09.2026"
-                        className="w-full rounded-[4px] border border-[#111111]/20 p-2.5 text-xs font-semibold text-[#111111] focus:border-[#4f0e19] focus:outline-none"
-                       id="cartpage-input-3" name="cartpage-input-3"/>{" "}
-                    </div>{" "}
-                  </div>{" "}
-                  <button
-                    onClick={handleApplyEngravingToTarget}
-                    className="w-full rounded-[4px] border border-[#111111] bg-white py-2.5 text-center text-xs font-bold uppercase tracking-wider text-[#111111] hover:bg-black hover:text-white transition-all shadow-xs"
-                  >
-                    {" "}
-                    Add engraving (+₹200)
-                  </button>{" "}
-                  </div>
-                </details>
-              ) : null}
             </div>{" "}
             {/* RIGHT COLUMN: Order Summary & Checkout (5 Cols) */}
             <div className="lg:col-span-5 space-y-4">
@@ -684,7 +554,6 @@ export default function CartPage({
                 {/* Coupon: only what the customer enters */}
                 <div className="space-y-2">
                   <CouponBox bag={bag} id="cart-coupon" />
-                  {note && <p role="status" className="text-[12px] font-bold text-[#6b1422]">✓ {note}</p>}
                 </div>
                 {items.length > 0 && !bag.offerReplaced && (
                   <OfferStrip lines={items} offer={offer} applied={bag.offerOn} onAdd={onAddToCart ? (i) => onAddToCart(i) : undefined} />
@@ -699,6 +568,12 @@ export default function CartPage({
                       ₹ {subtotal.toLocaleString()}
                     </span>{" "}
                   </div>{" "}
+                  {engravedCount > 0 && (
+                    <div className="flex justify-between text-[#111111]/65">
+                      <span>of which engraving, {engravedCount} {engravedCount > 1 ? "bottles" : "bottle"}</span>
+                      <span>₹ {engravedCount * ENGRAVING_FEE}</span>
+                    </div>
+                  )}
                   <DiscountRow bag={bag} />
                   <div className="flex justify-between text-[#111111]/80">
                     {" "}

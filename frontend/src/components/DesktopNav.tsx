@@ -187,7 +187,7 @@ export default function DesktopNav({ currentPage, cartCount, open, onOpenChange,
                       onSelectProduct?.(p);
                     }}
                   >
-                    <img src={`/xmas/bottles/${p.id}.webp`} alt="" height={104} loading="lazy" />
+                    <i><img src={`/assets/menu/${p.id}.webp`} alt="" width={256} height={320} loading="lazy" /></i>
                     <b>{p.name}</b>
                     <span>{p.sizes.length > 1 ? "From " : ""}{inr(fromPrice(p))}</span>
                   </a>
@@ -202,10 +202,8 @@ export default function DesktopNav({ currentPage, cartCount, open, onOpenChange,
             </ul>
 
             <a href="/discovery-set" className="dn-gift" onClick={go("discovery-set")}>
-              <span className="dn-vials" aria-hidden>
-                {["calantha", "mirai", "purple-oud", "deep-crush", "rich", "seductive"].map((id, i) => (
-                  <img key={id} src={`/discovery/open/vial-${id}.webp?v=2`} alt="" width={200} height={1180} loading="lazy" style={{ transform: `rotate(${(i - 2.5) * 4.5}deg) translateY(${Math.abs(i - 2.5) * 3}px)` }} />
-                ))}
+              <span className="dn-box" aria-hidden>
+                <img src="/discovery/box-3d.webp" alt="" loading="lazy" />
               </span>
               <b>{XMAS ? "The Secret Santa gift" : "The Discovery Set"}</b>
               <span>Six 6 ml perfumes in a gift box</span>
@@ -268,19 +266,20 @@ const CSS = `
 .dn-bottles li { animation:dnUp .4s cubic-bezier(.2,.8,.2,1) both; }
 .dn-bottles a { display:flex; flex-direction:column; align-items:center; height:100%; padding:12px 4px 11px; border-radius:14px; text-align:center; text-decoration:none; color:var(--dn-ink); transition:background .2s; }
 .dn-bottles a:hover { background:var(--dn-hover); }
-.dn-bottles img { height:104px; width:auto; transition:transform .35s cubic-bezier(.2,.9,.3,1.2); filter:drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
-.dn-bottles a:hover img { transform:translateY(-5px) rotate(-3deg); }
+.dn-bottles i { display:block; height:118px; aspect-ratio:4/5; border-radius:10px; overflow:hidden; box-shadow:0 8px 18px rgba(0,0,0,.3), 0 0 0 1px var(--dn-line); }
+.dn-bottles img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+.dn-bottles a:hover img { transform:scale(1.07); }
 .dn-bottles b { margin-top:10px; font-size:13.5px; font-weight:600; line-height:1.2; } .dn-bottles span { margin-top:2px; font-size:12px; color:var(--dn-soft); font-variant-numeric:tabular-nums; }
 .dn-bottles .dn-all { justify-content:center; gap:10px; border:1px solid var(--dn-line); color:var(--dn-accent); } .dn-all b { margin:0; }
 .dn-all svg { width:24px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s; } .dn-all:hover svg { transform:translateX(5px); }
 
 .dn-gift { display:flex; flex-direction:column; justify-content:flex-end; padding:20px; border-radius:18px; border:1px solid rgba(217,180,90,.55); color:#fff; text-decoration:none; overflow:hidden;
   background:radial-gradient(90% 55% at 50% 22%, rgba(245,214,138,.32), transparent 70%), linear-gradient(160deg,#8a1326,#4a0913); }
-.dn-vials { display:flex; align-items:flex-end; justify-content:center; flex:1; min-height:150px; padding-bottom:22px; }
-.dn-vials img { height:150px; width:auto; margin:0 1px; transform-origin:bottom center; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); transition:transform .4s; }
-.dn-gift b { font-family:var(--font-display); font-size:21px; font-weight:700; line-height:1.1; letter-spacing:-.015em; } .dn-gift > span:not(.dn-vials) { margin-top:5px; font-size:13px; color:rgba(255,255,255,.8); }
+.dn-box { display:flex; align-items:center; justify-content:center; flex:1; min-height:150px; padding-bottom:16px; }
+.dn-box img { height:184px; width:auto; filter:drop-shadow(0 14px 16px rgba(0,0,0,.45)); transition:transform .4s; }
+.dn-gift b { font-family:var(--font-display); font-size:21px; font-weight:700; line-height:1.1; letter-spacing:-.015em; } .dn-gift > span:not(.dn-box) { margin-top:5px; font-size:13px; color:rgba(255,255,255,.8); }
 .dn-gift em { margin-top:12px; align-self:flex-start; padding:6px 14px; border-radius:999px; background:#f5d68a; color:#1a1206; font-style:normal; font-size:14px; font-weight:800; }
-@media (max-width:1240px) { .dn-inner { grid-template-columns:168px minmax(0,1fr) 196px; gap:20px; } .dn-bottles img { height:88px; } .dn-bottles b { font-size:12.5px; } .dn-sizes span { font-size:11.5px; } .dn-vials img { height:104px; } }
+@media (max-width:1240px) { .dn-inner { grid-template-columns:168px minmax(0,1fr) 196px; gap:20px; } .dn-bottles i { height:100px; } .dn-bottles b { font-size:12.5px; } .dn-sizes span { font-size:11.5px; } .dn-box img { height:138px; } }
 
 @keyframes dnDrop { from { opacity:0; transform:translateY(-8px); } }
 @keyframes dnUp { from { opacity:0; transform:translateY(12px); } }

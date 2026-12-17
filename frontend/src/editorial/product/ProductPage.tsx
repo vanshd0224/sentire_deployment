@@ -35,7 +35,7 @@ interface ProductPageProps {
   onClose: () => void;
   cartItems?: CartItem[];
   onAddToCart?: (product: AddPayload, size: number, price: number) => void;
-  onUpdateCartQuantity?: (productId: string, size: number, delta: number) => void;
+  onUpdateCartQuantity?: (productId: string, size: number, delta: number, lineId?: string) => void;
   onOpenCart?: () => void;
   onDiscovery?: () => void;
   onSelectProduct?: (product: PerfumeProduct, size?: number) => void;
@@ -202,9 +202,15 @@ export default function ProductPage({
   const mrp = (product.mrps?.[size] ?? 0) + (engraved ? ENGRAVING_FEE : 0);
   const off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const soldOut = soldOutSizes.includes(size as 10 | 30 | 50);
-  const inBag =
-    cartItems.find((c) => c.productId === product.id && c.size === size && Boolean(c.isPersonalised) === engraved)
-      ?.quantity ?? 0;
+  // the same bottle with another name on it is another bottle
+  const bagLine = cartItems.find(
+    (c) =>
+      c.productId === product.id &&
+      c.size === size &&
+      (c.engravingText || "") === (engraved ? engravingText.trim() : "") &&
+      (c.engravingDate || "") === (engraved ? engravingDate : ""),
+  );
+  const inBag = bagLine?.quantity ?? 0;
 
   const payload = (): AddPayload => ({
     id: product.id,
@@ -664,7 +670,7 @@ export default function ProductPage({
                 <div className="flex min-h-[48px] flex-1 items-center justify-between rounded-full border border-ink px-2">
                   <button
                     type="button"
-                    onClick={() => onUpdateCartQuantity?.(product.id, size, -1)}
+                    onClick={() => onUpdateCartQuantity?.(product.id, size, -1, bagLine?.id)}
                     className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-lg hover:bg-ink hover:text-paper"
                     aria-label="One fewer"
                   >
@@ -673,7 +679,7 @@ export default function ProductPage({
                   <span className="text-[14px] font-medium">{inBag} in your bag</span>
                   <button
                     type="button"
-                    onClick={() => onUpdateCartQuantity?.(product.id, size, 1)}
+                    onClick={() => onUpdateCartQuantity?.(product.id, size, 1, bagLine?.id)}
                     className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-lg hover:bg-ink hover:text-paper"
                     aria-label="One more"
                   >

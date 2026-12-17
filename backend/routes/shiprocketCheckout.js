@@ -65,7 +65,7 @@ router.post('/checkout-token', async (req, res) => {
       engravings.push(
         [item.name || item.productId, item.engravingText && `"${item.engravingText}"`, item.engravingDate]
           .filter(Boolean)
-          .join(' · '),
+          .join(' · ') + ` × ${qty}`, // how many of that scent get this name
       );
     }
   }

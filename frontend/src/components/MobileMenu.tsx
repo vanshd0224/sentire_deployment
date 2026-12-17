@@ -97,10 +97,8 @@ export default function MobileMenu({
             <span className="mm-card-title">{XMAS ? "The Secret Santa gift" : "The Discovery Set"}</span>
             <span className="mm-card-sub">6 × 6 ml extraits · ₹549</span>
           </span>
-          <span className="mm-card-vials" aria-hidden>
-            {["purple-oud", "mirai", "calantha"].map((id, i) => (
-              <img key={id} src={`/xmas/bottles/${id}.webp`} alt="" style={{ transform: `rotate(${(i - 1) * 12}deg) translateY(${i === 1 ? -4 : 2}px)` }} />
-            ))}
+          <span className="mm-card-box" aria-hidden>
+            <img src="/discovery/box-3d.webp" alt="" />
           </span>
         </button>
 
@@ -194,8 +192,8 @@ const CSS = `
 .mm-eyebrow { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#f5d68a; font-weight:700; }
 .mm-card-title { font-family: var(--font-display); font-size: 19px; line-height:1.1; letter-spacing:-.01em; font-weight:700; }
 .mm-card-sub { font-size:12px; color: rgba(255,255,255,.75); }
-.mm-card-vials { position:relative; display:flex; align-items:flex-end; height:64px; flex:none; }
-.mm-card-vials img { height:62px; width:auto; margin-left:-8px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.mm-card-box { flex:none; }
+.mm-card-box img { display:block; height:84px; width:auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
 .mm-ribbon { position:absolute; top:0; bottom:0; right:86px; width:10px; background: linear-gradient(90deg,#c9a24a,#f5d68a,#c9a24a); opacity:.55; }
 
 .mm-links { position:relative; z-index:2; list-style:none; margin:0; padding:0; }

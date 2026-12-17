@@ -32,6 +32,7 @@ import CelebrityReacts from "./components/CelebrityReacts";
 import InstagramSection from "./components/InstagramSection";
 import Footer from "./components/Footer";
 import type { CartItem } from "./components/CartDrawer";
+import { ENGRAVING_FEE } from "./utils/engraving";
 import MobileBottomNav from "./components/MobileBottomNav";
 import SEOHead from "./components/SEOHead";
 
@@ -85,6 +86,10 @@ const KNOWN_PATHS =
 function isKnownPath(path: string) {
   return KNOWN_PATHS.test(path.replace(/\/+$/, "") || "/");
 }
+
+/** A bag line's id: the same bottle with another engraving is another line. */
+const lineId = (productId: string, size: number, text = "", date = "") =>
+  `${productId}-${size}${text || date ? `-engraved-${text}-${date}` : ""}`;
 
 export default function App() {
   const [isPending, startTransition] = useTransition();
@@ -590,7 +595,7 @@ export default function App() {
     const engravingDate = item?.engravingDate || "";
 
     const newItem = {
-      id: `${safeProductId}-${safeSize}${isPersonalised ? "-personalised" : ""}`,
+      id: lineId(safeProductId, safeSize, engravingText, engravingDate),
       productId: safeProductId,
       name: safeName,
       size: safeSize,
@@ -609,26 +614,16 @@ export default function App() {
     undeclineGift(item);
 
     setCartItems((prev) => {
-      // If adding a personalised bottle, replace any unpersonalised version of the same product & size!
-      const baseList = isPersonalised
-        ? prev.filter(
-            (i) =>
-              !(
-                i.productId === safeProductId &&
-                i.size === safeSize &&
-                !i.isPersonalised
-              ),
-          )
-        : prev;
-
-      const existingIndex = baseList.findIndex(
+      // bottles with another name on them are lines of their own
+      const existingIndex = prev.findIndex(
         (i) =>
           i.productId === safeProductId &&
           i.size === safeSize &&
-          Boolean(i.isPersonalised) === Boolean(isPersonalised),
+          (i.engravingText || "") === engravingText &&
+          (i.engravingDate || "") === engravingDate,
       );
       if (existingIndex > -1) {
-        const updated = [...baseList];
+        const updated = [...prev];
         updated[existingIndex] = {
           ...updated[existingIndex],
           quantity: updated[existingIndex].quantity + qtyToAdd,
@@ -639,7 +634,7 @@ export default function App() {
         };
         return updated;
       }
-      return [...baseList, newItem];
+      return [...prev, newItem];
     });
 
     // Trigger real-time Shopify Storefront GraphQL mutation (cartCreate / cartLinesAdd)
@@ -657,33 +652,63 @@ export default function App() {
     });
   };
 
+  // the bag line meant: by its own id, else the plain bottle of that size
+  const findLine = (lines: CartItem[], productId: string, size: number, id?: string) => {
+    if (id) return lines.find((i) => i.id === id);
+    const same = lines.filter((i) => i.productId === productId && i.size === size);
+    return same.find((i) => !i.isPersonalised) || same[0];
+  };
+
   const handleUpdateCartQuantity = (
     productId: string,
     size: number,
     delta: number,
+    id?: string,
   ) => {
-    const line = cartItems.find((i) => i.productId === productId && i.size === size);
+    const line = findLine(cartItems, productId, size, id);
     if (line && line.quantity + delta <= 0) declineGift(line);
     setCartItems((prev) => {
+      const target = findLine(prev, productId, size, id);
       return prev
-        .map((item) => {
-          if (item.productId === productId && item.size === size) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter((item): item is CartItem => item !== null);
+        .map((item) => (item === target ? { ...item, quantity: item.quantity + delta } : item))
+        .filter((item) => item.quantity > 0);
     });
   };
 
-  const handleRemoveCartItem = (productId: string, size: number) => {
-    declineGift(cartItems.find((i) => i.productId === productId && i.size === size));
-    setCartItems((prev) =>
-      prev.filter(
-        (item) => !(item.productId === productId && item.size === size),
-      ),
-    );
+  const handleRemoveCartItem = (productId: string, size: number, id?: string) => {
+    declineGift(findLine(cartItems, productId, size, id));
+    setCartItems((prev) => {
+      const target = findLine(prev, productId, size, id);
+      return prev.filter((item) => item !== target);
+    });
+  };
+
+  // Engrave one bottle of a plain line (it becomes a line of its own), change
+  // the engraving on an engraved line, or take it off (no name and no date).
+  const handleEngraveLine = (id: string, text: string, date: string) => {
+    setCartItems((prev) => {
+      const at = prev.findIndex((i) => i.id === id);
+      if (at < 0) return prev;
+      const line = prev[at];
+      const on = Boolean(text || date);
+      const plainPrice = line.price - (line.isPersonalised ? ENGRAVING_FEE : 0);
+      const next: CartItem = {
+        ...line,
+        id: lineId(line.productId, line.size, text, date),
+        price: plainPrice + (on ? ENGRAVING_FEE : 0),
+        quantity: line.isPersonalised ? line.quantity : 1,
+        isPersonalised: on,
+        engravingText: text,
+        engravingDate: date,
+      };
+      const rest = { ...line, quantity: line.quantity - next.quantity };
+      const others = prev.filter((i) => i !== line);
+      const twin = others.find((i) => i.id === next.id);
+      const left = rest.quantity > 0 ? [rest] : [];
+      if (twin)
+        return prev.flatMap((i) => (i === line ? left : i === twin ? [{ ...i, quantity: i.quantity + next.quantity }] : [i]));
+      return prev.flatMap((i) => (i === line ? [next, ...left] : [i]));
+    });
   };
 
   const openBundleModal = () => setIsBundleModalOpen(true);
@@ -860,6 +885,7 @@ export default function App() {
             items={cartItems}
             onUpdateQuantity={handleUpdateCartQuantity}
             onRemoveItem={handleRemoveCartItem}
+            onEngrave={handleEngraveLine}
             onClearCart={() => setCartItems([])}
             onAddToCart={handleAddToCart}
             onNavigate={(page) => handleNavigate(page as PageName)}

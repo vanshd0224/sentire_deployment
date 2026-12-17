@@ -120,6 +120,7 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
     let S = 1;
     let phone = false;
     let big = 400; // a vial at its largest, which is how it is drawn: scaled down it stays sharp
+    let restY = 0; // where the shut box stands, from the middle of the stage
     let midY = 0; // where the chosen vial stands, from the middle of the stage
     let top = 0;
     let span = 1;
@@ -142,6 +143,20 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
       vh = st.clientHeight;
       phone = vw < 820;
       S = Math.min((vw * (phone ? 0.46 : 0.2)) / W, (vh * (phone ? 0.38 : 0.48)) / H);
+      restY = vh * 0.035;
+      if (phone) {
+        // between the two lines of words, and never over them
+        let from = 0;
+        let to = vh;
+        words.current.forEach((el) => {
+          if (!el) return;
+          const [a, b] = el.children as unknown as HTMLElement[];
+          from = Math.max(from, a.offsetTop + a.offsetHeight);
+          to = Math.min(to, b.offsetTop);
+        });
+        S = Math.min(S, (to - from - 24) / (H * 1.13));
+        restY = (from + to) / 2 - vh / 2 - H * S * 0.03; // seen from a little above, it looks lower than it is
+      }
       st.style.setProperty("--s", S.toFixed(4));
       // the free room between the site header and the words under the vials
       const head = parseFloat(getComputedStyle(st).getPropertyValue("--head")) || 150;
@@ -150,7 +165,7 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
       midY = foot - (big * 1.11) / 2 - vh / 2;
       st.style.setProperty("--vh", `${Math.round(big)}px`);
       // the shadow lies under the standing box
-      if (floor.current) floor.current.style.transform = `translate(-50%,-50%) translate3d(0px,${((phone ? 0 : 0.035) * vh + (H * S * 1.1) / 2).toFixed(1)}px,-60px)`;
+      if (floor.current) floor.current.style.transform = `translate(-50%,-50%) translate3d(0px,${(restY + (H * S * 1.1) / 2).toFixed(1)}px,-60px)`;
       // the lime circle is small and scaled up by the GPU
       st.style.setProperty("--cover", ((Math.hypot(vw, vh) / 2 + 20) / 150).toFixed(2));
     };
@@ -159,7 +174,7 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
     const boxAt = (q: number) => {
       const p = 0.42 + q * 0.52;
       const tilt = track(p, [0.42, 0.54, 0.78, 0.94], [-9, -30, -26, -17]);
-      const by = vh * track(p, [0.42, 0.54, 0.7, 0.94], phone ? [0, 0.1, 0.16, 0.2] : [0.035, 0.15, 0.24, 0.36]);
+      const by = track(p, [0.42, 0.54, 0.7, 0.94], [restY, ...(phone ? [0.1, 0.16, 0.2] : [0.15, 0.24, 0.36]).map((n) => n * vh)]);
       const bs = track(p, [0.42, 0.94], phone ? [1, 0.9] : [1.08, 1]);
       const lt = part(p, 0.45, 0.6);
       const glow = ease(part(p, 0.48, 0.62));
@@ -279,7 +294,7 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
       const t = turn;
       const ry = track(t, [0, 0.13, 0.31, 0.44, 0.6, 0.76, 1], [24, 30, 74, 104, 172, 194, 360]);
       const tilt = track(t, [-0.2, 0.13], [-4, -9]);
-      const by = vh * (phone ? 0 : 0.035);
+      const by = restY;
       const bs = track(t, [-0.33, 0.09, 1], phone ? [0.8, 1, 1] : [0.8, 1.1, 1.08]);
       bx.style.transform = boxCss(by, tilt, ry, bs);
       // light: every side darkens as it turns away
@@ -480,7 +495,7 @@ export default function OpenTheBox({ onAddToCart, onOpenCart, onExplore }: Props
               ref={(el) => {
                 words.current[i] = el;
               }}
-              className={`ob-word${w.dark ? " dark" : ""}`}
+              className={`ob-word${w.dark ? " dark" : ""}${w.b.length > 15 ? " long" : ""}`}
             >
               <span>{w.a}</span>
               <span>{w.b}</span>
@@ -710,7 +725,8 @@ const CSS = `
 
 @media (max-width:819px){
   .ob{height:250vh;height:250svh;--head:136px}
-  .ob-word{grid-template-columns:1fr;align-content:space-between;padding:calc(var(--head) + 4px) 20px 168px;font-size:clamp(36px,11vw,66px)}
+  .ob-word{grid-template-columns:1fr;align-content:space-between;padding:calc(var(--head) + 4px) 20px calc(156px + env(safe-area-inset-bottom));font-size:min(10.2vw,6.4vh,66px);white-space:nowrap}
+  .ob-word.long{font-size:min(8.1vw,6.4vh,66px)}
   .ob-word span,.ob-word span:last-child{max-width:none;justify-self:start;text-align:left}
   .ob-start{bottom:calc(86px + env(safe-area-inset-bottom))}
   .ob-name{top:calc(var(--head) + 4px);flex-direction:column;align-items:center;gap:0;font-size:min(17.5vw,13vh);line-height:.86}
