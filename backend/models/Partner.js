@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 /**
  * An influencer partner. Their code is both their link (sentirebypc.com/r/CODE)
- * and their coupon (₹150 off orders of ₹1,249+); they earn `commissionRate`
+ * and their coupon (₹150 off orders of ₹1,000+); they earn `commissionRate`
  * of the product value of orders that come through it, once delivered.
  */
 const PartnerSchema = new mongoose.Schema(
@@ -15,7 +15,7 @@ const PartnerSchema = new mongoose.Schema(
     status: { type: String, enum: ['pending', 'approved', 'paused', 'rejected'], default: 'pending', index: true },
     commissionRate: { type: Number, default: 0.15, min: 0, max: 0.5 },
     discountOff: { type: Number, default: 150 },
-    minOrder: { type: Number, default: 1249 },
+    minOrder: { type: Number, default: 1000 },
     clicks: { type: Number, default: 0 },
     lastClickAt: { type: Date },
   },

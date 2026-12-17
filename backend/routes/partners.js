@@ -42,7 +42,7 @@ const publicPartner = (p) => ({
   status: p.status,
   commissionRate: p.commissionRate,
   discountOff: p.discountOff,
-  minOrder: p.minOrder,
+  minOrder: partners.MIN_ORDER,
   clicks: p.clicks,
   createdAt: p.createdAt,
 });
@@ -78,7 +78,7 @@ router.post('/click', limiter(30), async (req, res) => {
     const p = await partners.approvedPartner(req.body?.code);
     if (!p) return res.status(404).json({ ok: false });
     await Partner.updateOne({ _id: p._id }, { $inc: { clicks: 1 }, $set: { lastClickAt: new Date() } });
-    return res.json({ ok: true, off: p.discountOff, min: p.minOrder });
+    return res.json({ ok: true, off: p.discountOff, min: partners.MIN_ORDER });
   } catch (error) {
     return res.status(200).json({ ok: false });
   }

@@ -185,7 +185,7 @@ function ApplyForm({ phone, onDone }: { phone?: string; onDone: () => void }) {
     <form onSubmit={submit} className="mx-auto max-w-md space-y-3 text-left">
       <p className="text-[14px] text-ink/70">
         Logged in as {phone}. Tell us about you and pick your code — it becomes your link and
-        your followers' coupon (₹150 off orders above ₹1,249).
+        your followers' coupon (₹150 off orders of ₹1,000 or more).
       </p>
       <input className={input} placeholder="Your name" value={form.name} onChange={set("name")} required />
       <input className={input} placeholder="Instagram handle (e.g. @yourname)" value={form.instagram} onChange={set("instagram")} />
@@ -222,7 +222,7 @@ function Dashboard({ me, onLogout }: { me: Required<Me>; onLogout: () => void })
       setTimeout(() => setCopied(null), 1600);
     } catch {}
   };
-  const shareText = `Shop SENTIRE By PC extrait de parfum with my code ${p.code} — ₹${p.discountOff} off on orders above ₹${p.minOrder.toLocaleString("en-IN")}: ${link}`;
+  const shareText = `Shop SENTIRE By PC extrait de parfum with my code ${p.code} — ₹${p.discountOff} off on orders of ₹${p.minOrder.toLocaleString("en-IN")} or more: ${link}`;
   const share = async () => {
     if (navigator.share) {
       try {
@@ -279,7 +279,7 @@ function Dashboard({ me, onLogout }: { me: Required<Me>; onLogout: () => void })
             {p.code}
           </p>
           <p className="mt-1 text-[13px] text-ink/70">
-            ₹{p.discountOff} off on orders above ₹{p.minOrder.toLocaleString("en-IN")}. Opening your link applies it
+            ₹{p.discountOff} off on orders of ₹{p.minOrder.toLocaleString("en-IN")} or more. Opening your link applies it
             automatically.
           </p>
           <button type="button" onClick={() => copy(p.code, "code")} className="mt-3 cursor-pointer text-[13px] text-ink underline">

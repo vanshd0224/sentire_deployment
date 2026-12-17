@@ -14,6 +14,8 @@ const logger = require('../utils/logger');
 
 // site-wide codes that can't be taken as a partner code
 const RESERVED = new Set(['PC100', 'PC200', 'TEST99', 'AV50', 'TS150', 'SECRETSANTA']);
+// smallest bag for every influencer's ₹150 off, whatever was saved when they joined
+const MIN_ORDER = 1000;
 const CODE_RE = /^[A-Z0-9]{4,15}$/;
 
 const dbReady = () => mongoose.connection.readyState === 1;
@@ -39,7 +41,7 @@ const forgetCache = () => (cacheAt = 0);
 async function partnerRule(code) {
   try {
     const p = await approvedPartner(code);
-    return p ? { off: p.discountOff, min: p.minOrder } : null;
+    return p ? { off: p.discountOff, min: MIN_ORDER } : null;
   } catch (error) {
     logger.warn('Partner rule lookup failed', { message: error.message });
     return null;
@@ -163,6 +165,7 @@ async function payout(partnerId, reference = '') {
 module.exports = {
   RESERVED,
   CODE_RE,
+  MIN_ORDER,
   dbReady,
   normalizeCode,
   approvedPartner,

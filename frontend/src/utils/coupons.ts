@@ -12,15 +12,17 @@ export type CouponRule = {
   extra?: boolean; // goes on top of the Christmas offers (not on 3 for ₹2,999)
 };
 
+const INFLUENCER_MIN = 1000; // smallest bag for every influencer's ₹150 off (was 1249)
+
 const SITE: Record<string, CouponRule> = {
   PC100: { off: 100, min: 999 },
   PC200: { off: 200, min: 1999 },
   TEST99: { off: 99, min: 0 },
-  ANSH150: { off: 150, min: 1249 },
-  BHAVYA150: { off: 150, min: 1249 },
-  AV150: { off: 150, min: 1249 },
+  ANSH150: { off: 150, min: INFLUENCER_MIN },
+  BHAVYA150: { off: 150, min: INFLUENCER_MIN },
+  AV150: { off: 150, min: INFLUENCER_MIN },
   AV50: { off: 50, min: 499 },
-  TS150: { off: 150, min: 1249 },
+  TS150: { off: 150, min: INFLUENCER_MIN },
 };
 
 const API_BASE =
@@ -32,7 +34,10 @@ export const normalize = (code?: string | null) => String(code || "").replace(/\
 
 function cachedPartnerRules(): Record<string, CouponRule> {
   try {
-    return JSON.parse(localStorage.getItem(PARTNER_RULES) || "{}") || {};
+    const all: Record<string, CouponRule> = JSON.parse(localStorage.getItem(PARTNER_RULES) || "{}") || {};
+    // saved on this device before the minimum came down
+    for (const r of Object.values(all)) if (r.min === 1249) r.min = INFLUENCER_MIN;
+    return all;
   } catch {
     return {};
   }
