@@ -1,5 +1,4 @@
 import { BACKEND_URL } from "../config/backend";
-import { isChristmasSeason } from "../config/season";
 
 /*
  * The bag's coupons: the site's own codes plus influencer partner codes
@@ -13,8 +12,6 @@ export type CouponRule = {
   extra?: boolean; // goes on top of the Christmas offers (not on 3 for ₹2,999)
 };
 
-export const SANTA_CODE = "SECRETSANTA";
-
 const SITE: Record<string, CouponRule> = {
   PC100: { off: 100, min: 999 },
   PC200: { off: 200, min: 1999 },
@@ -24,15 +21,13 @@ const SITE: Record<string, CouponRule> = {
   AV150: { off: 150, min: 1249 },
   AV50: { off: 50, min: 499 },
   TS150: { off: 150, min: 1249 },
-  // Secret Santa: 7% more off, for the Christmas season
-  ...(isChristmasSeason() ? { [SANTA_CODE]: { off: 0, min: 0, pct: 7, extra: true } } : {}),
 };
 
 const API_BASE =
   BACKEND_URL;
 const PARTNER_RULES = "sentire_partner_rules";
 
-// "secret santa" and "SECRETSANTA" are the same code
+// "pc 100" and "PC100" are the same code
 export const normalize = (code?: string | null) => String(code || "").replace(/\s+/g, "").toUpperCase();
 
 function cachedPartnerRules(): Record<string, CouponRule> {

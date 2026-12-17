@@ -5,7 +5,7 @@ import { bestOffer, type OfferLine, type OfferResult } from "./offers";
  * What comes off the bag. The Christmas offer applies by itself; a coupon
  * only when the customer enters one, and then it's the discount they get:
  *  - a normal code (PC100, PC200, a creator's code) takes the offer's place;
- *  - an "extra" code (SECRETSANTA) goes on top of the offer, except on
+ *  - an "extra" code (none right now) goes on top of the offer, except on
  *    "3 for ₹2,999", which nothing else goes with.
  * The checkout server applies the same rules (backend/services/bagCoupons.js).
  */
@@ -66,6 +66,11 @@ function write(key: string, v: string | null) {
     if (v) localStorage.setItem(key, v);
     else localStorage.removeItem(key);
   } catch {}
+}
+// a withdrawn code still saved in someone's bag comes off it
+if (normalize(readCoupon()) === "SECRETSANTA") {
+  write(COUPON_KEY, null);
+  write(KEY, null);
 }
 const changed = () => window.dispatchEvent(new Event("sentire:discount-choice"));
 

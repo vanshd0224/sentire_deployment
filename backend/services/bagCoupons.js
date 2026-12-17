@@ -18,8 +18,6 @@ const RULES = {
   TS150: { min: 1249, off: 150 },
   PC200: { min: 1999, off: 200 },
   TEST99: { min: 0, off: 99 },
-  // Secret Santa: 7% more off, on top of the Christmas offers, in season
-  SECRETSANTA: { min: 0, pct: 7, extra: true, seasonal: true },
 };
 
 const CATALOG_URL = process.env.SR_CATALOG_URL || 'https://sentirebypc.com/api/sr/seller/products';
@@ -56,7 +54,7 @@ const BUNDLE_OFF = { 2: 150, 3: 250, 4: 400 };
  * bottles ([{ variant_id, quantity, bundleSize }]) and the bag's coupon —
  * as Shiprocket's cart_discount ({ coupon_code, amount }), or null.
  * Only a code the customer entered counts; none is applied for them. A normal
- * code takes the Christmas offer's place; an "extra" one (SECRETSANTA) goes on
+ * code takes the Christmas offer's place; an "extra" one (none right now) goes on
  * top of it, except on "3 for ₹2,999", which nothing else goes with. As in the
  * bag, the coupon applies to the total after the bundle discount.
  * `choice` is the customer's pick in the bag: "offer" (the Christmas offer),

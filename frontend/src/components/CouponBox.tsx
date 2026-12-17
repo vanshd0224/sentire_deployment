@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { couponRule, SANTA_CODE } from "../utils/coupons";
+import { couponRule } from "../utils/coupons";
 import type { Bag } from "../utils/useBag";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -20,7 +20,6 @@ export default function CouponBox({ bag, id }: { bag: Bag; id: string }) {
   const chips = [
     { code: "PC100", text: "₹100 off above ₹999", ok: bag.subtotal >= 999 },
     { code: "PC200", text: "₹200 off above ₹1,999", ok: bag.subtotal >= 1999 },
-    ...(couponRule(SANTA_CODE) ? [{ code: SANTA_CODE, text: "extra 7% off", ok: !bag.offer.buy3 }] : []),
   ];
 
   if (coupon)

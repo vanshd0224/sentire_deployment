@@ -90,7 +90,7 @@ function giftItem(productId: string, name: string, price: number, size: number, 
 const couponInPlaceOfOffer = (lines: OfferLine[]) => {
   const d = currentDiscount(lines);
   if (readChoice() !== d?.id) return false; // only a code the customer chose
-  // an extra code (SECRETSANTA) alone on a bag keeps the gifts: it adds to them
+  // an extra code alone on a bag keeps the gifts: it adds to them
   return Boolean(d && d.id !== "offer" && !d.offerAmount && !couponRule(d.id)?.extra);
 };
 
