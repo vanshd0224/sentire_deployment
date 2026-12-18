@@ -598,10 +598,10 @@ function SackOfferFan({ open, phone, at, onShop }: { open: boolean; phone: boole
   );
 }
 
-/** Time left in the Christmas sale (ends 6 Jan, 23:59 India time). */
-function saleEnd(now = new Date()) {
-  const y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
-  return Date.UTC(y, 0, 6, 18, 29, 59); // 23:59:59 IST
+/** Time left until Christmas morning (25 Dec, 00:00 India time). The offer
+ *  itself runs to 6 Jan, so this counts to Christmas, not to the sale's end. */
+function christmasAt(now = new Date()) {
+  return Date.UTC(now.getFullYear(), 11, 24, 18, 30, 0); // 25 Dec 00:00 IST
 }
 function SaleTimer() {
   const [now, setNow] = useState(() => Date.now());
@@ -609,14 +609,15 @@ function SaleTimer() {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, []);
-  const left = Math.max(0, saleEnd() - now);
+  const left = christmasAt() - now;
+  if (left <= 0) return null; // Christmas is here: no countdown
   const d = Math.floor(left / 864e5);
   const h = Math.floor((left / 36e5) % 24);
   const m = Math.floor((left / 6e4) % 60);
   const sec = Math.floor((left / 1e3) % 60);
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
-    <span className="xh-timer" role="timer" aria-label={`Sale ends in ${d} days ${h} hours ${m} minutes`}>
+    <span className="xh-timer" role="timer" aria-label={`Christmas in ${d} days ${h} hours ${m} minutes`}>
       <style>{`
         .xh-timer { opacity:0; transition: opacity .5s ease; position:absolute; left:50%; top:calc(100% + 12px); transform:translateX(-50%); display:flex; align-items:center; gap:8px;
           white-space:nowrap; color:#fbf6ec; font-family: var(--font-sans); }
@@ -634,7 +635,7 @@ function SaleTimer() {
           .xh-timer .u b { font-size:15px; } .xh-timer .u small { font-size:7px; }
         }
       `}</style>
-      <span className="lbl">Ends in</span>
+      <span className="lbl">Christmas in</span>
       <span className="u"><b>{d}</b><small>days</small></span>
       <span className="c">:</span>
       <span className="u"><b>{pad(h)}</b><small>hrs</small></span>
