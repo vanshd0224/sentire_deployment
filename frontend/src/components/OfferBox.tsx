@@ -17,7 +17,7 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
       style={{ border: "1px solid rgba(201,162,74,.55)", background: "linear-gradient(135deg,#fff8e6,#fbecc4)" }}
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2" style={{ background: "linear-gradient(90deg,#7d0f1f,#a3162b)", color: "#fff" }}>
-        <span className="font-extrabold uppercase tracking-[0.08em] text-[11px]">🎄 Christmas sale is live</span>
+        <span className="font-extrabold uppercase tracking-[0.08em] text-[11px]">📉 Christmas price crash</span>
         <span className="text-[11px] text-[#f5d68a]">Ends 6 Jan</span>
       </div>
       <div className="px-3 py-2.5 text-[#1a1206]">

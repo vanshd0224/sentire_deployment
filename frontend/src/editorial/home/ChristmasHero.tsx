@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ALL_PERFUMES, type PerfumeProduct } from "../../data/perfumes";
 import { usePrefersReducedMotion } from "../motion";
+import PriceCrash, { CrashTape, type CrashBox, type CrashHandle } from "./PriceCrash";
 import type { PageName } from "../../types/appTypes";
 import type { PerfumeFilterOptions } from "../../components/Navbar";
 
 /**
  * Christmas hero: night over a snowy Hawa Mahal. Santa's sleigh crosses the
- * sky; the perfume he sprays leaves a gold trail that spells SENTIRE; he
- * drops a velvet sack that lands in the snow, opens, and the eleven bottles
- * rise out of it into a fan you can tap.
+ * sky; the perfume he sprays writes PRICES CRASH and he drops a velvet sack
+ * in the snow. Then a trading chart climbs, crashes, and its red arrow hits:
+ * CRASH comes apart, the sack bursts open and the offers fly out.
  *
  * The words and the night are there from the first paint; the scene plays
- * once the pictures are in, only while it is on screen, and every so often
- * Santa crosses again in the distance. Reduced motion shows the last frame.
+ * once the pictures are in, only while it is on screen. Reduced motion shows the last frame.
  *
  * Every move is planned once and handed to the browser as Web Animations on
  * transform and opacity, so the GPU plays it: no frame loop, no canvas.
@@ -41,6 +41,9 @@ export default function ChristmasHero({
   const wordIn = useRef<HTMLSpanElement | null>(null);
   const spray = useRef<HTMLSpanElement | null>(null);
   const thump = useRef<HTMLSpanElement | null>(null);
+  const crash = useRef<CrashHandle | null>(null);
+  const flash = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<CrashBox | null>(null);
 
   const [phase, setPhase] = useState<"wait" | "fly" | "landed" | "open">("wait");
   const [written, setWritten] = useState(false);
@@ -76,11 +79,11 @@ export default function ChristmasHero({
       const room = w - textRight - 24;
       let r = Math.max(120, Math.min(250, (room / 2 - 30) / Math.sin((62 * Math.PI) / 180)));
       // and below the logo in the sky: the fan rises about 1.2 r above the sack's mouth
-      const H = Math.min(900, Math.max(660, window.innerHeight - 96));
+      const H = Math.min(900, Math.max(660, window.innerHeight - 116));
       const logoBottom = H * 0.08 + Math.min(740, Math.max(420, w * 0.5)) * (115 / 795);
       for (let k = 0; k < 2; k++) {
         const sackH = Math.min(200, Math.max(130, r * 0.8)) * (741 / 600);
-        const mouth = H - 44 - sackH * (1 - 0.13);
+        const mouth = H - 58 - sackH * (1 - 0.13);
         r = Math.max(110, Math.min(r, (mouth - logoBottom - 14) / 1.2));
       }
       setStage({ x: textRight + 12 + room / 2, r, h: Math.round(r * 0.5) });
@@ -89,6 +92,41 @@ export default function ChristmasHero({
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
+
+  // the chart runs in the room the words leave: measured, again when they move
+  useEffect(() => {
+    const sec = section.current;
+    if (!sec) return;
+    const fit = () => {
+      const o = sec.getBoundingClientRect();
+      const rect = (q: string) => {
+        const b = sec.querySelector(q)!.getBoundingClientRect();
+        return { left: b.left - o.left, right: b.right - o.left, top: b.top - o.top, bottom: b.bottom - o.top };
+      };
+      const isPhone = o.width < 768;
+      const sign = rect(".xh-sign");
+      const stageBox = rect(".xh-stage");
+      const mx = (stageBox.left + stageBox.right) / 2;
+      const my = stageBox.top + (stageBox.bottom - stageBox.top) * MOUTH;
+      const h1 = rect(".xh-copy h1 .l2 span");
+      setBox({
+        W: Math.round(o.width),
+        H: Math.round(o.height),
+        phone: isPhone,
+        word: { left: sign.left, top: sign.top, bottom: sign.bottom },
+        timer: rect(".xh-timer"),
+        copy: { top: rect(isPhone ? ".xh-copy h1" : ".xh-chip").top, right: Math.max(h1.right, rect(".xh-copy .xh-btn:last-child").right) },
+        tip: isPhone ? { x: mx + phoneTag(o.width).x, y: my + phoneTag(o.width).y - 36 } : { x: mx - 4, y: my - 6 },
+      });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(sec);
+    const words = sec.querySelector(".xh-copy > div");
+    if (words) ro.observe(words);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [phone, stage.x, stage.r]);
 
   // ── the scene ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -108,7 +146,16 @@ export default function ChristmasHero({
       fall.style.opacity = "1";
       setWritten(true);
       setPhase("open");
+      crash.current?.show();
+      letters(0);
     };
+    /** CRASH comes apart, each letter lower than the one before, like the chart. */
+    const letters = (ms: number) =>
+      wm.querySelectorAll<HTMLElement>(".xh-drop").forEach((l, i) => {
+        const end = `translateY(${[0.02, 0.08, 0.12, 0.2, 0.3][i]}em) rotate(${[-5, 4, -7, 8, 17][i]}deg)`;
+        l.style.transform = end;
+        if (ms) play(l, [{ transform: "none" }, { transform: `translateY(${0.34 + i * 0.04}em) rotate(${[6, -8, 9, -10, 30][i]}deg)`, offset: 0.4 }, { transform: end }], { duration: ms + i * 70, easing: "cubic-bezier(.3,.9,.4,1)" });
+      });
     if (reduce) {
       done();
       return;
@@ -149,7 +196,7 @@ export default function ChristmasHero({
     const intro = () => {
       started = true;
       const g = size();
-      const ms = g.isPhone ? 4800 : 6400;
+      const ms = g.isPhone ? 3800 : 5000;
       const when = cross(g, ms);
 
       // the spray writes the words right behind the bottle: the window slides
@@ -157,7 +204,10 @@ export default function ChristmasHero({
       const w = (wm.parentElement ?? wm).getBoundingClientRect(); // (the window itself starts shifted)
       const a = when(w.right - g.r.left - NOZZLE.x * g.sw);
       const b = when(w.left - g.r.left - NOZZLE.x * g.sw);
-      play(wm, [{ transform: "translateX(100%)" }, { transform: "none" }], { delay: a, duration: b - a, fill: "both" }).onfinish = () => setWritten(true);
+      play(wm, [{ transform: "translateX(100%)" }, { transform: "none" }], { delay: a, duration: b - a, fill: "both" }).onfinish = () => {
+        setWritten(true);
+        chart();
+      };
       play(wi, [{ transform: "translateX(-100%)" }, { transform: "none" }], { delay: a, duration: b - a, fill: "both" });
       play(mist, [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { delay: a - 120, duration: b - a + 300, fill: "both" });
 
@@ -182,8 +232,28 @@ export default function ChristmasHero({
         fall.classList.add("is-landed");
         play(puff, [{ transform: "translate(-50%,0) scale(.35,.2)", opacity: 1 }, { transform: "translate(-50%,-26%) scale(1.15,1)", opacity: 0.9, offset: 0.45 }, { transform: "translate(-50%,10%) scale(1.5,.9)", opacity: 0 }], { duration: 950, easing: "cubic-bezier(.15,.7,.4,1)" });
         setPhase("landed");
-        after(420, () => setPhase("open"));
+        chart();
       };
+    };
+
+    // once the words are written and the sack is down: the crash
+    let ready = 0;
+    const chart = () => {
+      if (++ready < 2) return;
+      after(120, () => {
+        const hit = () => {
+          setPhase("open");
+          letters(620);
+          const flashEl = flash.current;
+          if (flashEl) play(flashEl, [{ opacity: 0.38 }, { opacity: 0 }], { duration: 420, easing: "ease-out" });
+          const k = sec.clientWidth < 768 ? 5 : 9;
+          const shake = [[0, 0], [-1, 0.9], [0.9, -0.7], [-0.6, 0.5], [0.4, -0.3], [-0.2, 0.1], [0, 0]].map(([x, y]) => ({ translate: `${x * k}px ${y * k}px` }) as Keyframe);
+          sec.querySelectorAll(".xh-bg, .xh-sign, .xh-copy, .xh-crash, .xh-stage").forEach((el) => play(el, shake, { duration: 460 }));
+          fall.classList.remove("is-landed");
+          play(fall, [{ transform: "scale(1.2,.74)" }, { transform: "scale(.93,1.1)", offset: 0.5 }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.3,1.4,.5,1)" });
+        };
+        crash.current ? crash.current.play((a) => films.push(a), hit) : hit();
+      });
     };
 
     // play once the sleigh has loaded and decoded, and the hero is in view
@@ -235,11 +305,11 @@ export default function ChristmasHero({
       ref={section}
       className="xh on-dark relative w-full overflow-hidden"
       data-phase={phase}
-      aria-label="SENTIRE Christmas gifts"
+      aria-label="SENTIRE Christmas price crash"
     >
       <style>{`
         .xh { background: linear-gradient(180deg, #050b20 0%, #0b1a3d 55%, #142c5c 100%); color: #f7f1e6;
-          height: clamp(660px, calc(100svh - 96px), 900px); }
+          height: clamp(660px, calc(100svh - 116px), 900px); }
         @media (max-width: 767px) { .xh { height: max(600px, min(760px, calc(100svh - 180px))); } }
         .xh-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position: 50% 100%;
           opacity:0; transition: opacity .9s ease; }
@@ -280,16 +350,17 @@ export default function ChristmasHero({
         /* a window that slides in, its contents sliding back: the words appear where they stand */
         .xh-sign { position:absolute; left:50%; transform:translateX(-50%); z-index:3; pointer-events:none; aspect-ratio: 795 / 115; }
         .xh-word { position:absolute; inset:-30px 0; overflow:hidden; transform: translateX(100%); }
+        .xh-sign[data-written] .xh-word { overflow:visible; }
         .xh-word-in { position:absolute; inset:30px 0; display:block; transform: translateX(-100%);
           background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,206,110,.2), transparent); }
         .xh-word-in { container-type: inline-size; }
         .xh-logo { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:nowrap;
-          font-family: var(--font-display); font-weight: 800; font-size: 12.5cqw; line-height:1.15; letter-spacing: .02em; text-transform: uppercase; }
+          font-family: var(--font-display); font-weight: 800; font-size: 12.3cqw; line-height:1.15; letter-spacing: .01em; text-transform: uppercase; }
         .xh-logo em { font-style:normal; padding: 0 .04em;
           background: linear-gradient(180deg, #fff6d8 0%, #f3cf73 48%, #c58f2e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .xh-logo i { font-style:normal; display:inline-block; width:.42em; height:.42em; margin: 0 .3em .06em 0; border-radius:50%;
-          background:#ff3b3b; box-shadow: 0 0 0 .08em rgba(255,59,59,.25), 0 0 .35em #ff3b3b; animation: xhLive 1.2s ease-in-out infinite; }
-        @keyframes xhLive { 50% { opacity:.35; transform: scale(.8); } }
+        .xh-logo .fall { margin-left:.26em; display:inline-flex; }
+        .xh-logo .xh-drop { display:inline-block; transform-origin: 50% 80%; color:#ff3049; text-shadow: 0 .035em 0 #a80d24, 0 .07em 0 #6d0817, 0 .1em .25em rgba(255,48,73,.45); }
+        .xh-flash { position:absolute; inset:0; z-index:8; pointer-events:none; opacity:0; background: radial-gradient(circle at 70% 70%, #ff3148, #a30a20 70%); }
 
         .xh-copy h1 { font-family: var(--font-display); letter-spacing: -0.03em; color:#fbf6ec; }
         .xh-copy h1 .l1 { display:block; font-weight: 700; }
@@ -360,7 +431,7 @@ export default function ChristmasHero({
       <img src="/xmas/mist.webp" alt="" className="xh-mist" aria-hidden />
       <div className="xh-shade" aria-hidden />
 
-      {/* SALE IS LIVE, written in the sky, with the time left */}
+      {/* PRICES CRASH, written in the sky, with the time left */}
       <div
         className="xh-sign"
         data-written={written || undefined}
@@ -370,13 +441,21 @@ export default function ChristmasHero({
         <div ref={word} className="xh-word">
           <span ref={wordIn} className="xh-word-in">
             <span className="xh-logo">
-              <i aria-hidden />
-              <em>Sale is live</em>
+              <em>Prices</em>
+              <span className="fall">
+                {[..."Crash"].map((c, i) => (
+                  <span key={i} className="xh-drop">{c}</span>
+                ))}
+              </span>
             </span>
           </span>
         </div>
         <SaleTimer />
       </div>
+
+      {box && <PriceCrash ref={crash} box={box} />}
+      <div ref={flash} className="xh-flash" aria-hidden />
+      <CrashTape />
 
       <div ref={sleigh} className="xh-sleigh" aria-hidden>
         <div>
@@ -393,8 +472,8 @@ export default function ChristmasHero({
         className="xh-stage"
         style={
           phone
-            ? { left: "50%", bottom: 14, width: 104, height: 128, transform: "translateX(-50%)" }
-            : { left: stage.x, bottom: 44, width: Math.round(Math.min(200, Math.max(130, stage.r * 0.8))), aspectRatio: "600 / 741", transform: "translateX(-50%)" }
+            ? { left: "50%", bottom: 38, width: 104, height: 128, transform: "translateX(-50%)" }
+            : { left: stage.x, bottom: 58, width: Math.round(Math.min(200, Math.max(130, stage.r * 0.8))), aspectRatio: "600 / 741", transform: "translateX(-50%)" }
         }
       >
         <div className="xh-glow" style={{ top: `${MOUTH * 100}%` }} aria-hidden />
@@ -412,21 +491,22 @@ export default function ChristmasHero({
       {/* the words, there from the first paint */}
       <div className="xh-copy relative z-[6] mx-auto h-full max-w-[1440px] px-5 sm:px-10 lg:px-14">
         <div
-          className={phone ? "pt-[146px]" : "flex h-full w-[46%] max-w-[560px] flex-col justify-center pt-[13%]"}
+          className={phone ? "pt-[186px]" : "flex h-full w-[46%] max-w-[560px] flex-col justify-center pt-[13%]"}
         >
-          <span className="xh-chip">
+          {!phone && <span className="xh-chip">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f4c542" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" />
             </svg>
             The SENTIRE Christmas edit
-          </span>
-          <h1 className="mt-3 text-[30px] leading-[1.05] sm:mt-4 sm:text-[clamp(40px,4.6vw,70px)]">
+          </span>}
+          <h1 className="text-[clamp(25px,7.6vw,32px)] leading-[1.05] sm:mt-4 sm:text-[clamp(40px,4.6vw,70px)]">
             <span className="l1">Gift a scent</span>
-            <span className="l2">they'll never forget.</span>
+            <span className="l2"><span>they'll never forget.</span></span>
           </h1>
-          <p className="mt-3 max-w-[440px] text-[14px] leading-snug text-[#e8e1d2] sm:mt-4 sm:text-[16.5px] sm:leading-relaxed">
-            Eleven extraits de parfum with 35%+ perfume oil, from ₹{lowest.toLocaleString("en-IN")}. Santa has
-            packed them all in one sack.
+          <p className="mt-3 max-w-[min(61vw,440px)] text-[14px] leading-snug text-[#e8e1d2] sm:mt-4 sm:text-[16.5px] sm:leading-relaxed">
+            {phone
+              ? `Eleven extraits with 35%+ perfume oil, from ₹${lowest.toLocaleString("en-IN")}.`
+              : `Eleven extraits de parfum with 35%+ perfume oil, from ₹${lowest.toLocaleString("en-IN")}. Santa has packed them all in one sack.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
             <button type="button" className="xh-btn gold" onClick={() => onNavigate?.("perfumes")}>
@@ -443,6 +523,9 @@ export default function ChristmasHero({
   );
 }
 
+/** Phones: the tags stand either side of the sack (px from its mouth), the arrow lands on the right one. */
+const phoneTag = (w: number) => ({ x: Math.min(112, w / 2 - 52), y: 48 });
+
 /** The two main Christmas offers (the bag works out the rest): they fly out of the open sack one by one and fan out above it. */
 const SACK_OFFERS = [
   ["Any 3 × 50 ml", "₹2,999"],
@@ -456,18 +539,18 @@ function SackOfferFan({ open, phone, at, onShop }: { open: boolean; phone: boole
   useEffect(() => {
     const fit = () => {
       const m = mouth.current?.getBoundingClientRect();
-      const buttons = mouth.current?.closest(".xh")?.querySelectorAll(".xh-copy .xh-btn");
-      if (!m || !buttons?.length) return;
+      if (!m) return;
       const w = document.documentElement.clientWidth;
-      const x = phone ? Math.min(106, w / 2 - 52) : Math.min(135, w - at - 74);
-      const under = buttons[buttons.length - 1].getBoundingClientRect().bottom + 36 - m.top;
-      setSpot({ x, y: phone ? Math.round(Math.min(40, Math.max(-30, under))) : -95 });
+      if (phone) return setSpot(phoneTag(w));
+      const x = Math.min(135, w - at - 74);
+      setSpot({ x, y: -95 });
     };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [open, phone, at]); // `at`: the middle of the sack
   const spots = [[-spot.x, spot.y, -5], [spot.x, spot.y, 5]];
+  if (phone) spots.reverse(); // the crash lands on ₹2,999
   return (
     <div ref={mouth} className="xh-of" style={{ top: `${MOUTH * 100}%` }}>
       <style>{`
