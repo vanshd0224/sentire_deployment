@@ -20,12 +20,14 @@ const baseItems = [
     text: "COMPLIMENTARY SHIPPING ON ALL ORDERS ABOVE ₹999",
     icon: "",
   },
+  { text: "FREE PERFUME SAMPLE STRIPS WITH EVERY ORDER", icon: "" },
 ];
 
 // Christmas: one main offer leads the bar; the bag works out the rest
 const xmasItems = [
   { text: "🎄 CHRISTMAS: ANY 3 × 50 ML FOR ₹2,999", icon: "" },
   { text: "FREE 10 ML WITH A 50 ML", icon: "" },
+  { text: "FREE PERFUME SAMPLE STRIPS WITH EVERY ORDER", icon: "" },
   { text: "5% OFF WHEN YOU PAY ONLINE: UPI, CARDS & MORE", icon: "" },
   { text: "COMPLIMENTARY SHIPPING ON ALL ORDERS ABOVE ₹999", icon: "" },
 ];

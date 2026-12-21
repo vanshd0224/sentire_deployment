@@ -77,6 +77,9 @@ export default function OfferPopup({ page, onShop }: { page: string; onShop: () 
             <li>
               <b>Free 10 ml</b> with a 50 ml
             </li>
+            <li>
+              <b>Free perfume sample strips</b> with every order
+            </li>
           </ul>
           <p className="op-note">Applied automatically in your bag · Sale ends 6 Jan</p>
           <button

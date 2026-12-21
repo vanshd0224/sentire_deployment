@@ -773,7 +773,7 @@ export default function App() {
                   productId: prod.id,
                   name: prod.name,
                   price: price,
-                  originalPrice: Math.round(price * 1.35),
+                  originalPrice: Math.round(price * 1.25), // at most 20% off
                   image: prod.img,
                   size: size,
                   isPersonalised: prod.isPersonalised,

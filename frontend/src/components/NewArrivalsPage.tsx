@@ -43,9 +43,9 @@ const NEW_ARRIVALS_DATA: DisplayProduct[] = [
     family: "amber",
     mood: "party",
     prices: {
-      10: { price: 559, originalPrice: 779 },
-      30: { price: 1287, originalPrice: 1809 },
-      50: { price: 1593, originalPrice: 5259 },
+      10: { price: 559, originalPrice: 689 },
+      30: { price: 1287, originalPrice: 1599 },
+      50: { price: 1593, originalPrice: 1989 },
     },
   },
   {
@@ -57,7 +57,7 @@ const NEW_ARRIVALS_DATA: DisplayProduct[] = [
     family: "woody",
     mood: "party",
     prices: {
-      50: { price: 1489, originalPrice: 4859 },
+      50: { price: 1489, originalPrice: 1859 },
     },
   },
   {
@@ -70,8 +70,8 @@ const NEW_ARRIVALS_DATA: DisplayProduct[] = [
     mood: "date-night",
     prices: {
       10: { price: 399, originalPrice: 449 },
-      30: { price: 900, originalPrice: 1409 },
-      50: { price: 1085, originalPrice: 4539 },
+      30: { price: 900, originalPrice: 1119 },
+      50: { price: 1085, originalPrice: 1349 },
     },
   },
   {
@@ -84,8 +84,8 @@ const NEW_ARRIVALS_DATA: DisplayProduct[] = [
     mood: "daily",
     prices: {
       10: { price: 550, originalPrice: 639 },
-      30: { price: 1499, originalPrice: 2129 },
-      50: { price: 2196, originalPrice: 6069 },
+      30: { price: 1499, originalPrice: 1869 },
+      50: { price: 2196, originalPrice: 2739 },
     },
   },
   {
@@ -98,8 +98,8 @@ const NEW_ARRIVALS_DATA: DisplayProduct[] = [
     mood: "party",
     prices: {
       10: { price: 549, originalPrice: 639 },
-      30: { price: 1399, originalPrice: 1809 },
-      50: { price: 1949, originalPrice: 5709 },
+      30: { price: 1399, originalPrice: 1739 },
+      50: { price: 1949, originalPrice: 2429 },
     },
   },
 ];

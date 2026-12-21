@@ -582,6 +582,11 @@ export default function CartPage({
                       {isFreeShippingUnlocked ? "FREE" : `₹ ${bag.shipping}`}
                     </span>{" "}
                   </div>{" "}
+                  {/* sent with every order, so the bag says so */}
+                  <div className="flex justify-between text-[#111111]/80">
+                    <span>🎁 Perfume sample strips</span>
+                    <span className="font-bold text-[#17643a]">FREE</span>
+                  </div>
                   <div className="flex justify-between border-t border-dashed border-[#111111]/10 pt-2 text-base font-bold text-[#111111]">
                     {" "}
                     <span className="font-sans font-bold">
