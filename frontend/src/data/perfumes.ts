@@ -29,7 +29,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 399, 30: 900, 50: 1085 },
-    mrps: { 10: 449, 30: 1119, 50: 1349 },
+    mrps: { 10: 449, 30: 1049, 50: 1269 },
     badge: "bestseller",
     img: "/assets/perfumes/calantha-50ml-3.webp?v=3",
     sizeImages: {
@@ -63,7 +63,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 350, 30: 899, 50: 1085 },
-    mrps: { 10: 419, 30: 1119, 50: 1349 },
+    mrps: { 10: 409, 30: 1049, 50: 1269 },
     badge: "bestseller",
     img: "/assets/perfumes/deep-crush-50ml-3.webp?v=3",
     sizeImages: {
@@ -97,7 +97,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 550, 30: 1499, 50: 2196 },
-    mrps: { 10: 639, 30: 1869, 50: 2739 },
+    mrps: { 10: 639, 30: 1759, 50: 2579 },
     badge: "new",
     img: "/assets/perfumes/herrlich-50ml-3.webp?v=3",
     sizeImages: {
@@ -131,7 +131,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 549, 30: 1399, 50: 1949 },
-    mrps: { 10: 649, 30: 1739, 50: 2429 },
+    mrps: { 10: 639, 30: 1639, 50: 2289 },
     badge: "new",
     img: "/assets/perfumes/midnight-50ml-1.webp?v=2",
     sizeImages: {
@@ -165,7 +165,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 459, 30: 1199, 50: 1679 },
-    mrps: { 10: 569, 30: 1489, 50: 2089 },
+    mrps: { 10: 539, 30: 1409, 50: 1969 },
     badge: "bestseller",
     img: "/assets/perfumes/mirai-50ml-3.webp?v=3",
     sizeImages: {
@@ -199,7 +199,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 699, 30: 1994, 50: 2889 },
-    mrps: { 10: 779, 30: 2489, 50: 3609 },
+    mrps: { 10: 779, 30: 2339, 50: 3389 },
     badge: "bestseller",
     img: "/assets/perfumes/0809-50ml-1.webp?v=2",
     sizeImages: {
@@ -233,7 +233,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 495, 30: 1219, 50: 1593 },
-    mrps: { 10: 609, 30: 1409, 50: 1989 },
+    mrps: { 10: 579, 30: 1409, 50: 1869 },
     badge: null,
     img: "/assets/perfumes/personna-50ml-1.webp?v=2",
     sizeImages: {
@@ -267,7 +267,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [50],
     outOfStockSizes: [],
     prices: { 50: 1489 },
-    mrps: { 50: 1859 },
+    mrps: { 50: 1749 },
     badge: "exclusive",
     img: "/assets/perfumes/purple-oud-50ml-2.webp?v=3",
     sizeImages: {
@@ -291,7 +291,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 559, 30: 1287, 50: 1593 },
-    mrps: { 10: 689, 30: 1599, 50: 1989 },
+    mrps: { 10: 649, 30: 1509, 50: 1869 },
     badge: "new",
     img: "/assets/perfumes/rich-50ml-1.webp?v=2",
     sizeImages: {
@@ -325,7 +325,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 459, 30: 999, 50: 1149 },
-    mrps: { 10: 569, 30: 1239, 50: 1429 },
+    mrps: { 10: 539, 30: 1169, 50: 1349 },
     badge: "bestseller",
     img: "/assets/perfumes/seductive-50ml-2.webp?v=3",
     sizeImages: {
@@ -365,7 +365,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30, 50],
     outOfStockSizes: [],
     prices: { 10: 659, 30: 1493, 50: 2889 },
-    mrps: { 10: 779, 30: 1859, 50: 3609 },
+    mrps: { 10: 769, 30: 1749, 50: 3389 },
     badge: "bestseller",
     img: "/assets/perfumes/white-oud-50ml-1.webp?v=2",
     sizeImages: {
@@ -405,7 +405,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/zephyrine-30ml-1.webp?v=2",
     sizeImages: {
@@ -434,7 +434,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/bijou-30ml-1.webp?v=2",
     sizeImages: {
@@ -463,7 +463,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/dapper-30ml-1.webp?v=2",
     sizeImages: {
@@ -492,7 +492,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/le-chocolat-30ml-1.webp?v=2",
     sizeImages: {
@@ -527,7 +527,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/pc-leather-30ml-1.webp?v=2",
     sizeImages: {
@@ -556,7 +556,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/quantillion-30ml-1.webp?v=2",
     sizeImages: {
@@ -585,7 +585,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/reiz-30ml-1.webp?v=2",
     sizeImages: {
@@ -614,7 +614,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/sent-aura-30ml-1.webp?v=2",
     sizeImages: {
@@ -643,7 +643,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/vanaco-30ml-1.webp?v=2",
     sizeImages: {
@@ -672,7 +672,7 @@ export const ALL_PERFUMES: PerfumeProduct[] = [
     sizes: [10, 30],
     outOfStockSizes: [],
     prices: { 10: 799, 30: 1499 },
-    mrps: { 10: 989, 30: 1869 },
+    mrps: { 10: 939, 30: 1759 },
     badge: "new",
     img: "/assets/perfumes/woo-dy-30ml-1.webp?v=2",
     sizeImages: {

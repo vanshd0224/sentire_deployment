@@ -123,7 +123,7 @@ const rawReels = [
 const reels: ReelProduct[] = rawReels.map((r) => {
   const pData = ALL_PERFUMES.find((p) => p.id === r.id);
   const price = pData?.prices[50] ?? 1199;
-  const mrp = pData?.mrps?.[50] ?? Math.round(price * 1.25); // at most 20% off
+  const mrp = pData?.mrps?.[50] ?? Math.floor(price / 0.85); // at most 15% off
   const discountPct = Math.round(((mrp - price) / mrp) * 100);
   const realSwatch = pData?.img || pData?.sizeImages?.[50]?.[0] || r.swatch;
 

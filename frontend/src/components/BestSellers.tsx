@@ -25,9 +25,9 @@ const products: ProductItem[] = [
     rating: 4.93,
     reviewsCount: 59,
     prices: {
-      10: { price: 459, originalPrice: 569 },
-      30: { price: 999, originalPrice: 1239 },
-      50: { price: 1149, originalPrice: 1429 },
+      10: { price: 459, originalPrice: 539 },
+      30: { price: 999, originalPrice: 1169 },
+      50: { price: 1149, originalPrice: 1349 },
     },
   },
   {
@@ -39,7 +39,7 @@ const products: ProductItem[] = [
     rating: 4.95,
     reviewsCount: 60,
     prices: {
-      50: { price: 1489, originalPrice: 1859 },
+      50: { price: 1489, originalPrice: 1749 },
     },
   },
   {
@@ -52,8 +52,8 @@ const products: ProductItem[] = [
     reviewsCount: 52,
     prices: {
       10: { price: 399, originalPrice: 449 },
-      30: { price: 900, originalPrice: 1119 },
-      50: { price: 1085, originalPrice: 1349 },
+      30: { price: 900, originalPrice: 1049 },
+      50: { price: 1085, originalPrice: 1269 },
     },
   },
   {
@@ -65,9 +65,9 @@ const products: ProductItem[] = [
     rating: 4.91,
     reviewsCount: 54,
     prices: {
-      10: { price: 350, originalPrice: 419 },
-      30: { price: 899, originalPrice: 1119 },
-      50: { price: 1085, originalPrice: 1349 },
+      10: { price: 350, originalPrice: 409 },
+      30: { price: 899, originalPrice: 1049 },
+      50: { price: 1085, originalPrice: 1269 },
     },
   },
 ];
