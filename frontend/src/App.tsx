@@ -71,7 +71,7 @@ const PartnersPage = lazy(() => import("./components/PartnersPage"));
 const PolicyPage = lazy(() => import("./components/PolicyPage"));
 const AdminPage = lazy(() => import("./components/AdminPage"));
 const ProductPage = lazy(() => import("./editorial/product/ProductPage"));
-const ExitIntentPopup = lazy(() => import("./components/ExitIntentPopup"));
+// The "₹200 off" exit popup is switched off (its file stays, unused).
 
 export type { PageName };
 
@@ -1009,7 +1009,6 @@ export default function App() {
             handleNavigate("account");
           }}
         />
-        <ExitIntentPopup onNavigate={handleNavigate} />
         </Suspense>
 
         {/* 🛒 LUXURY FLOATING CART TOAST NOTIFICATION (APPROACH 1) */}

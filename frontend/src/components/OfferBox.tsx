@@ -29,7 +29,10 @@ export default function OfferBox({ size, price }: { size?: number; price?: numbe
               ? "This 10 ml is free when you buy a 50 ml."
               : "Choose a 50 ml and a 10 ml comes free with it."}
         </p>
-        <p className="mt-1 text-[12px] font-semibold text-[#17643a]">🎁 Free perfume sample strips with every order</p>
+        <p className="mt-1.5 flex items-center gap-2 text-[12px] font-semibold text-[#17643a]">
+          <img src="/assets/offers/sample-strips.webp" alt="" width={32} height={32} loading="lazy" className="h-8 w-8 rounded-md object-cover" />
+          Free perfume sample strips with every order
+        </p>
         <details className="mt-1.5 text-[11.5px] text-[#1a1206]/75">
           <summary className="cursor-pointer py-1 font-semibold underline underline-offset-2">More offers</summary>
           <ul className="grid gap-0.5">
